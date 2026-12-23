@@ -2,6 +2,7 @@ import { useState } from 'react';
 import PageHeader from '../components/site/PageHeader.jsx';
 import InternationalRateCalculator from '../components/site/InternationalRateCalculator.jsx';
 import DynamicSeo from '../components/site/DynamicSeo.jsx';
+import { site } from '../lib/site.js';
 import {
   DELIVERY_TERMS, INTL_META, DOC_MAX_KG, PARCEL_SLAB_MAX_KG, MAX_WEIGHT_KG,
 } from '../lib/internationalRates.js';
@@ -100,7 +101,7 @@ export default function InternationalRatesPage() {
               Oversized, fragile, or beyond the weight limits above — call us for a tailored quote before you book.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <a href="tel:+977-9801367205" className="btn-glow">Call +977 9801 367 205</a>
+              <a href={`tel:${site.phone}`} className="btn-glow">Call {site.phoneDisplay}</a>
               <a href="mailto:packrs24@gmail.com?subject=International%20shipping%20enquiry" className="btn-ghost">
                 Email for a quote
               </a>

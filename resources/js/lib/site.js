@@ -6,8 +6,8 @@ export const site = {
   description:
     "Packrs Courier is Nepal's trusted same-day parcel delivery service across Kathmandu, Lalitpur, and Bhaktapur. Cash-on-delivery, e-commerce fulfillment, and door-to-door pickup.",
   url: 'https://packrscourier.com.np',
-  phone: '+977-9801367205',
-  phoneDisplay: '+977 9801 367 205',
+  phone: '+977-9802375593',
+  phoneDisplay: '+977 980-2375593',
   email: 'packrs24@gmail.com',
   trackingUrl: 'https://dms.packrscourier.com.np',
   address: {

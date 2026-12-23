@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { unlockAudio } from './SoundManager.js';
+import { site } from '../lib/site.js';
 
 const CLIENT_LOGIN_URL = import.meta.env.VITE_CLIENT_LOGIN_URL || '#client-login';
 
@@ -22,8 +23,8 @@ export default function Header() {
       </div>
 
       <div className="hidden md:flex items-center gap-5 text-sm text-white/80">
-        <a href="tel:9801367205" className="flex items-center gap-2 hover:text-white">
-          <span className="text-packrs-orange">📞</span>9801367205
+        <a href={`tel:${site.phone}`} className="flex items-center gap-2 hover:text-white">
+          <span className="text-packrs-orange">📞</span>{site.phoneDisplay}
         </a>
         <a href="mailto:packrs24@gmail.com" className="flex items-center gap-2 hover:text-white">
           <span className="text-packrs-orange">✉</span>packrs24@gmail.com

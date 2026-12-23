@@ -12,8 +12,8 @@ return [
     // the same company, never used as page text of its own.
     'alternate_names' => ['Packrs', 'Packers Courier', 'प्याकर्स कुरियर'],
 
-    'phone' => '+977-9801367205',
-    'phone_display' => '+977 9801 367 205',
+    'phone' => '+977-9802375593',
+    'phone_display' => '+977 980-2375593',
     'email' => 'packrs24@gmail.com',
 
     'profiles' => [
