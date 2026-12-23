@@ -51,17 +51,17 @@ jobs:
 
             # Someone working on the server as another login leaves files this
             # login can't replace. Take those back, and stop before touching the
-            # site if that isn't allowed. storage, bootstrap/cache and .env stay
-            # with whoever owns them, since the web server writes there.
+            # site if that isn't allowed. storage, bootstrap/cache, .env and a sqlite
+            # file stay with whoever owns them, since the web server uses them.
             not_ours() {
-              find . \( -path ./storage -o -path ./bootstrap/cache -o -path ./.env \) -prune \
+              find . \( -path ./storage -o -path ./bootstrap/cache -o -path ./.env -o -path './database/*.sqlite*' \) -prune \
                 -o ! -user "$(id -un)" -print
             }
             if [ -n "$(not_ours | head -n 1)" ]; then
               echo "Taking back files left by another login"
               if ! not_ours | tr '\n' '\0' | sudo -n xargs -0 -r chown -h "$(id -un):$(id -gn)"; then
                 echo "ERROR: some files belong to another login and this one may not change that."
-                echo "On the server, in the site folder, run: sudo chown -R $(id -un) .git"
+                echo "Someone with sudo on the server has to give them back to the deploy login."
                 exit 1
               fi
             fi
