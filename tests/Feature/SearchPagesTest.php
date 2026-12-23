@@ -101,4 +101,11 @@ class SearchPagesTest extends TestCase
             ->assertJsonMissing(['status' => 'in_transit'])
             ->assertJsonPath('tracking_url', config('seo.tracking_url'));
     }
+
+    public function test_no_view_holds_an_opening_tag_that_php_could_read_as_code(): void
+    {
+        foreach (\Illuminate\Support\Facades\File::allFiles(resource_path('views')) as $view) {
+            $this->assertStringNotContainsString('<?', $view->getContents(), $view->getRelativePathname());
+        }
+    }
 }
