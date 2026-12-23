@@ -48,6 +48,37 @@ jobs:
               git remote add origin "$ORIGIN_URL"
             fi
             echo "Using origin: $(git remote get-url origin)"
+
+            # Someone working on the server as another login leaves files this
+            # login can't replace. Take those back, and stop before touching the
+            # site if that isn't allowed. storage, bootstrap/cache and .env stay
+            # with whoever owns them, since the web server writes there.
+            not_ours() {
+              find . \( -path ./storage -o -path ./bootstrap/cache -o -path ./.env \) -prune \
+                -o ! -user "$(id -un)" -print
+            }
+            if [ -n "$(not_ours | head -n 1)" ]; then
+              echo "Taking back files left by another login"
+              if ! not_ours | tr '\n' '\0' | sudo -n xargs -0 -r chown -h "$(id -un):$(id -gn)"; then
+                echo "ERROR: some files belong to another login and this one may not change that."
+                echo "On the server, in the site folder, run: sudo chown -R $(id -un) .git"
+                exit 1
+              fi
+            fi
+
+            # Keep whatever was changed by hand on the server before replacing it.
+            STAMP="$(date +%Y%m%d-%H%M%S)"
+            git tag "server-before-$STAMP"
+            CHANGED="$(mktemp)"
+            { git diff --name-only HEAD; git ls-files --others --exclude-standard; } \
+              | while IFS= read -r f; do if [ -e "$f" ]; then printf '%s\n' "$f"; fi; done > "$CHANGED"
+            if [ -s "$CHANGED" ]; then
+              mkdir -p "$HOME/site-backups" && chmod 700 "$HOME/site-backups"
+              tar czf "$HOME/site-backups/before-$STAMP.tgz" -T "$CHANGED"
+              echo "Kept $(wc -l < "$CHANGED") files that were changed on the server"
+            fi
+            rm -f "$CHANGED"
+
             git fetch origin main
             git reset --hard origin/main
             bash scripts/deploy.sh
