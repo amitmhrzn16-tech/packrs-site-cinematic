@@ -9,7 +9,7 @@ export default function BookPage() {
   const t = useSiteContent('book', defaultsFor('book'));
   return (
     <>
-      <DynamicSeo page="book" title="Book a Pickup — Packrs Courier" description={t.description} />
+      <DynamicSeo page="book" />
       <PageHeader eyebrow={t.eyebrow} title={t.title} description={t.description} />
       <section className="pb-24">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 space-y-6">

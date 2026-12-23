@@ -12,7 +12,7 @@ export const CONTENT_SCHEMA = {
     label: 'Home (cinematic)',
     fields: [
       // Zone 0 — Hadigaun start
-      { key: 'z0_eyebrow',         label: 'Z0 — Eyebrow',           type: 'text', default: 'Home · The Valley Rush' },
+      { key: 'z0_eyebrow',         label: 'Z0 — Eyebrow',           type: 'text', default: 'Courier service in Kathmandu and across Nepal' },
       { key: 'z0_title_line1',     label: 'Z0 — Title line 1',      type: 'text', default: 'KTM VALLEY.' },
       { key: 'z0_title_line2',     label: 'Z0 — Title line 2 (accent)', type: 'text', default: '4–6 HOUR PROMISE.' },
       { key: 'z0_subtitle',        label: 'Z0 — Subtitle',          type: 'text', default: "From Hadigaun HQ to your customer's doorstep — every parcel carrying happiness." },
@@ -21,27 +21,27 @@ export const CONTENT_SCHEMA = {
       { key: 'z1_eyebrow',         label: 'Z1 — Eyebrow',           type: 'text', default: 'About Us · The Rush' },
       { key: 'z1_title_line1',     label: 'Z1 — Title line 1',      type: 'text', default: 'AI-EMPOWERED' },
       { key: 'z1_title_line2',     label: 'Z1 — Title line 2 (accent)', type: 'text', default: 'HAPPINESS.' },
-      { key: 'z1_big_number',      label: 'Z1 — Big number badge',  type: 'text', default: '30M+' },
-      { key: 'z1_big_number_label',label: 'Z1 — Big number label',  type: 'text', default: 'Parcels Delivered' },
+      { key: 'z1_big_number',      label: 'Z1 — Big number badge',  type: 'text', default: '584' },
+      { key: 'z1_big_number_label',label: 'Z1 — Big number label',  type: 'text', default: 'Destinations across Nepal' },
       { key: 'z1_sla_label',       label: 'Z1 — SLA chip label',    type: 'text', default: 'SLA' },
 
       // Zone 2 — National coverage
       { key: 'z2_eyebrow',         label: 'Z2 — Eyebrow',           type: 'text', default: 'Services Zone' },
-      { key: 'z2_title_line1',     label: 'Z2 — Title line 1',      type: 'text', default: '556 LOCATIONS.' },
+      { key: 'z2_title_line1',     label: 'Z2 — Title line 1',      type: 'text', default: '77 DISTRICTS.' },
       { key: 'z2_title_line2',     label: 'Z2 — Title line 2 (accent)', type: 'text', default: 'NATIONAL COVERAGE.' },
-      { key: 'z2_subtitle',        label: 'Z2 — Subtitle',          type: 'text', default: 'From Kathmandu to all 77 districts — every PING! is a parcel landing.' },
+      { key: 'z2_subtitle',        label: 'Z2 — Subtitle',          type: 'text', default: 'From Kathmandu to 584 destinations, to a branch or to the door.' },
 
       // Zone 3 — Tracking
-      { key: 'z3_eyebrow',         label: 'Z3 — Eyebrow',           type: 'text', default: 'Tracking · Predictive Ghosting' },
-      { key: 'z3_title_line1',     label: 'Z3 — Title line 1',      type: 'text', default: 'PREDICTING YOUR' },
-      { key: 'z3_title_line2',     label: 'Z3 — Title line 2 (accent)', type: 'text', default: 'PACKAGE…' },
+      { key: 'z3_eyebrow',         label: 'Z3 — Eyebrow',           type: 'text', default: 'Tracking' },
+      { key: 'z3_title_line1',     label: 'Z3 — Title line 1',      type: 'text', default: 'WHERE IS' },
+      { key: 'z3_title_line2',     label: 'Z3 — Title line 2 (accent)', type: 'text', default: 'YOUR PARCEL?' },
 
       // Zone 4 — Delivery / COD success
       { key: 'z4_eyebrow',         label: 'Z4 — Eyebrow',           type: 'text', default: 'Delivery Zone' },
-      { key: 'z4_title_line1',     label: 'Z4 — Title line 1',      type: 'text', default: '30 MILLION' },
-      { key: 'z4_title_line2',     label: 'Z4 — Title line 2',      type: 'text', default: 'SMILES' },
-      { key: 'z4_title_line3',     label: 'Z4 — Title line 3 (accent)', type: 'text', default: 'DELIVERED.' },
-      { key: 'z4_subtitle',        label: 'Z4 — Subtitle',          type: 'text', default: 'Cash-on-delivery, reconciled the second the rider hands the parcel over. Listen for the ping.' },
+      { key: 'z4_title_line1',     label: 'Z4 — Title line 1',      type: 'text', default: 'PARCEL' },
+      { key: 'z4_title_line2',     label: 'Z4 — Title line 2',      type: 'text', default: 'HANDED OVER.' },
+      { key: 'z4_title_line3',     label: 'Z4 — Title line 3 (accent)', type: 'text', default: 'CASH COLLECTED.' },
+      { key: 'z4_subtitle',        label: 'Z4 — Subtitle',          type: 'text', default: 'Our rider hands over the parcel and collects the payment from your customer for you.' },
     ],
   },
 
@@ -77,8 +77,8 @@ export const CONTENT_SCHEMA = {
     label: 'Coverage',
     fields: [
       { key: 'eyebrow',          label: 'Eyebrow',          type: 'text', default: 'Coverage Area' },
-      { key: 'title',            label: 'Page title',       type: 'text', default: 'We deliver across the entire Kathmandu Valley.' },
-      { key: 'description',      label: 'Description',      type: 'text', default: "Five municipalities, dozens of neighborhoods, one call. If you're inside the valley, we can almost certainly reach you today." },
+      { key: 'title',            label: 'Page title',       type: 'text', default: 'Kathmandu Valley, and 584 destinations beyond it.' },
+      { key: 'description',      label: 'Description',      type: 'text', default: "We pick up and deliver across the valley's five municipalities, and send parcels to branches and homes in the rest of Nepal." },
       { key: 'no_area_heading',  label: '"Don\'t see your area" heading', type: 'text', default: "Don't see your area?" },
       { key: 'no_area_body',     label: '"Don\'t see your area" body',    type: 'text', default: "Coverage is constantly expanding. Call us and we'll tell you right away whether we can pick up from your address." },
     ],
@@ -109,7 +109,7 @@ export const CONTENT_SCHEMA = {
     fields: [
       { key: 'eyebrow',     label: 'Eyebrow',     type: 'text', default: 'Track shipment' },
       { key: 'title',       label: 'Page title',  type: 'text', default: "Where's my parcel?" },
-      { key: 'description', label: 'Description', type: 'text', default: "Enter your tracking ID to see the latest status. Don't have an ID? Call us and we'll look it up." },
+      { key: 'description', label: 'Description', type: 'text', default: 'See where your parcel is with your tracking ID, or call us and we will look it up.' },
     ],
   },
 

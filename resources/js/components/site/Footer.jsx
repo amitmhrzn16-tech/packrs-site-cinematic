@@ -1,11 +1,20 @@
 import { Link } from 'react-router-dom';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { site } from '../../lib/site.js';
+import { SmartLink } from './PageSections.jsx';
+
+const sending = [
+  { href: '/rates', label: 'Delivery Rates' },
+  { href: '/rates/international', label: 'International Rates' },
+  { href: '/delivery', label: 'Delivery by City' },
+  { href: '/online-business-delivery', label: 'For Online Shops' },
+  { href: '/ne', label: 'नेपाली', lang: 'ne' },
+];
 
 export default function Footer() {
   return (
     <footer className="mt-24 border-t border-white/10 bg-white/[0.025]">
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-4 lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-5 lg:px-8">
         <div className="lg:col-span-2">
           <img src="/packrs-logo.png" alt="Packrs Courier" className="h-12 w-auto" width="240" height="100" />
           <p className="mt-4 max-w-sm text-sm text-white/60">{site.description}</p>
@@ -37,6 +46,15 @@ export default function Footer() {
         </div>
 
         <div>
+          <h3 className="text-sm font-semibold">Sending</h3>
+          <ul className="mt-4 space-y-2 text-sm text-white/60">
+            {sending.map((l) => (
+              <li key={l.href}><SmartLink href={l.href} lang={l.lang} className="hover:text-white">{l.label}</SmartLink></li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
           <h3 className="text-sm font-semibold">Company</h3>
           <ul className="mt-4 space-y-2 text-sm text-white/60">
             <li><Link to="/about" className="hover:text-white">About</Link></li>
@@ -44,6 +62,7 @@ export default function Footer() {
             <li><Link to="/book" className="hover:text-white">Book Pickup</Link></li>
             <li><Link to="/track" className="hover:text-white">Track Shipment</Link></li>
             <li><Link to="/contact" className="hover:text-white">Contact</Link></li>
+            <li><SmartLink href="/privacy-policy" className="hover:text-white">Privacy Policy</SmartLink></li>
           </ul>
         </div>
       </div>

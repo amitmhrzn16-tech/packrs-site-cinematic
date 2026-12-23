@@ -1,5 +1,7 @@
 import PageHeader from '../components/site/PageHeader.jsx';
 import RateCalculator from '../components/site/RateCalculator.jsx';
+import CityRates from '../components/site/CityRates.jsx';
+import PageSections from '../components/site/PageSections.jsx';
 import DynamicSeo from '../components/site/DynamicSeo.jsx';
 import { useSiteContent } from '../lib/useSiteContent.js';
 import { defaultsFor } from '../lib/contentSchema.js';
@@ -8,7 +10,7 @@ export default function RatesPage() {
   const t = useSiteContent('rates', defaultsFor('rates'));
   return (
     <>
-      <DynamicSeo page="rates" title="Delivery Rate Calculator — Packrs Courier" description={t.description} />
+      <DynamicSeo page="rates" />
       <PageHeader eyebrow={t.eyebrow} title={t.title} description={t.description} />
       <section className="pb-24">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
@@ -24,6 +26,9 @@ export default function RatesPage() {
               </a>
             </div>
           </div>
+
+          <PageSections path="/rates" className="mt-16" />
+          <div className="mt-12"><CityRates /></div>
         </div>
       </section>
     </>

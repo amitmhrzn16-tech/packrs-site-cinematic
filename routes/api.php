@@ -31,6 +31,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/content/{page}', [PublicContentController::class, 'content']);
     Route::get('/seo/{page}',     [PublicContentController::class, 'seo']);
     Route::get('/rates',          [PublicContentController::class, 'rates']);
+    Route::get('/city-rates',     [PublicContentController::class, 'cityRates']);
 
     // NRB daily exchange rate — the Economy tariff is quoted in USD, billed in NPR.
     Route::get('/forex/{iso3?}',  [ForexController::class, 'show']);
