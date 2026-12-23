@@ -76,6 +76,10 @@ class SearchPageController extends Controller
             ->merge(['/delivery', '/online-business-delivery', '/ne', '/privacy-policy'])
             ->merge($this->rates->cities()->pluck('path'));
 
-        return response()->view('sitemap', ['paths' => $paths])->header('Content-Type', 'application/xml');
+        // The first line is added here because Blade reads "<?" in a view as PHP
+        // on servers with short_open_tag switched on.
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".view('sitemap', ['paths' => $paths])->render();
+
+        return response($xml)->header('Content-Type', 'application/xml');
     }
 }
