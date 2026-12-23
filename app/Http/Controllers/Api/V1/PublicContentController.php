@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Rate;
 use App\Models\SeoSetting;
 use App\Models\SiteContent;
+use App\Support\RateCard;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -57,5 +58,13 @@ class PublicContentController extends Controller
 
         return response()->json($rows)
             ->header('Cache-Control', 'public, max-age=10');
+    }
+
+    /** Prices to the main cities, for the table on /rates and /coverage. */
+    public function cityRates(RateCard $rates): JsonResponse
+    {
+        return response()->json(
+            $rates->cities()->map(fn (array $c) => collect($c)->only(['name', 'path', 'branch_rate', 'home_rate']))
+        )->header('Cache-Control', 'public, max-age=300');
     }
 }

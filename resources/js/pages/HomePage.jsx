@@ -3,6 +3,8 @@ import ZoneOverlay from '../components/ZoneOverlay.jsx';
 import ScrollPages from '../components/ScrollPages.jsx';
 import ScrollTriggerController from '../components/ScrollTriggerController.jsx';
 import BackgroundVideo from '../components/BackgroundVideo.jsx';
+import Footer from '../components/site/Footer.jsx';
+import PageSections from '../components/site/PageSections.jsx';
 import DynamicSeo from '../components/site/DynamicSeo.jsx';
 import { api, fallbackStats } from '../lib/api.js';
 import { unlockAudio } from '../components/SoundManager.js';
@@ -22,14 +24,15 @@ export default function HomePage() {
 
   return (
     <>
-      <DynamicSeo
-        page="home"
-        title="Packrs Courier — Same-day delivery across Kathmandu Valley"
-        description="AI-empowered same-day parcel delivery from Hadigaun to all 77 districts of Nepal. COD, tracking, and 4–6 hour valley promise."
-      />
+      <DynamicSeo page="home" />
       <BackgroundVideo />
       <ZoneOverlay stats={stats} />
       <ScrollPages />
+      {/* Slides over the fixed scene once the last zone has passed. */}
+      <div className="relative z-30 bg-packrs-ink">
+        <PageSections path="/" className="mx-auto max-w-4xl px-4 pt-20 sm:px-6" />
+        <Footer />
+      </div>
       <ScrollTriggerController totalZones={5} />
     </>
   );

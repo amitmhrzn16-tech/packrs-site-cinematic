@@ -8,7 +8,7 @@ export default function AboutPage() {
   const t = useSiteContent('about', defaultsFor('about'));
   return (
     <>
-      <DynamicSeo page="about" title="About Packrs Courier" description={t.description} />
+      <DynamicSeo page="about" />
       <PageHeader eyebrow={t.eyebrow} title={t.title} description={t.description} />
       <section className="pb-24">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">

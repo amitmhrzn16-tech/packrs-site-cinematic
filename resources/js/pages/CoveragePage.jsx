@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
 import { site } from '../lib/site.js';
 import PageHeader from '../components/site/PageHeader.jsx';
+import CityRates from '../components/site/CityRates.jsx';
 import DynamicSeo from '../components/site/DynamicSeo.jsx';
 import { useSiteContent } from '../lib/useSiteContent.js';
 import { defaultsFor } from '../lib/contentSchema.js';
@@ -18,16 +19,17 @@ export default function CoveragePage() {
   const t = useSiteContent('coverage', defaultsFor('coverage'));
   return (
     <>
-      <DynamicSeo page="coverage" title="Delivery Coverage Area — Kathmandu Valley" description={t.description} />
+      <DynamicSeo page="coverage" />
       <PageHeader eyebrow={t.eyebrow} title={t.title} description={t.description} />
       <section className="pb-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <h2 className="mb-6 font-display text-2xl font-bold">Inside Kathmandu Valley</h2>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {Object.entries(neighborhoods).map(([city, hoods]) => (
               <div key={city} className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
                 <div className="flex items-center gap-2">
                   <MapPin className="h-5 w-5 text-packrs-orange" />
-                  <h2 className="font-display text-lg font-bold">{city}</h2>
+                  <h3 className="font-display text-lg font-bold">{city}</h3>
                 </div>
                 <ul className="mt-4 flex flex-wrap gap-1.5">
                   {hoods.map((h) => (
@@ -37,6 +39,11 @@ export default function CoveragePage() {
               </div>
             ))}
           </div>
+
+          <div className="mt-16"><CityRates /></div>
+          <p className="mt-4 text-white/70">
+            <a href="/delivery" className="text-packrs-teal underline underline-offset-4">More about delivery outside the valley</a>
+          </p>
 
           <div className="mt-12 rounded-3xl border border-white/10 bg-white/[0.04] p-8 text-center sm:p-12">
             <h3 className="font-display text-2xl font-bold">{t.no_area_heading}</h3>

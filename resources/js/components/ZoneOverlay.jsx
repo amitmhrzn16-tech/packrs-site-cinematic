@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useStore } from '../lib/store.js';
 import StatsCounter from './StatsCounter.jsx';
-import TrackingPanel from './TrackingPanel.jsx';
+import TrackLink from './TrackLink.jsx';
 import ContactPanel from './ContactPanel.jsx';
 import { useSiteContent } from '../lib/useSiteContent.js';
 import { defaultsFor } from '../lib/contentSchema.js';
@@ -33,8 +33,6 @@ export default function ZoneOverlay({ stats }) {
             <p className="text-white/70 mt-4 text-base md:text-lg max-w-xl">{t.z0_subtitle}</p>
             <div className="mt-8 flex gap-3 items-center">
               <span className="text-xs text-white/50 uppercase tracking-[0.2em]">Scroll ↓</span>
-              <div className="w-px h-8 bg-white/20" />
-              <span className="text-xs text-white/40">5 zones · live API</span>
             </div>
           </motion.section>
         )}
@@ -80,7 +78,7 @@ export default function ZoneOverlay({ stats }) {
               {t.z3_title_line1}<br/><span className="text-packrs-orange">{t.z3_title_line2}</span>
             </h2>
             <div className="mt-6">
-              <TrackingPanel />
+              <TrackLink />
             </div>
           </motion.section>
         )}

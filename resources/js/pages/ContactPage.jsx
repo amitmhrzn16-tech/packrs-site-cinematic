@@ -9,7 +9,7 @@ export default function ContactPage() {
   const t = useSiteContent('contact', defaultsFor('contact'));
   return (
     <>
-      <DynamicSeo page="contact" title="Contact Packrs Courier" description={t.description} />
+      <DynamicSeo page="contact" />
       <PageHeader eyebrow={t.eyebrow} title={t.title} description={t.description} />
       <section className="pb-24">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">

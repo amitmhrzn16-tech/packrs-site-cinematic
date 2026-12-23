@@ -47,11 +47,7 @@ export default function InternationalRatesPage() {
 
   return (
     <>
-      <DynamicSeo
-        page="international-rates"
-        title="International Shipping Rates — Packrs Courier"
-        description="Express and Economy international shipping rates from Nepal. DHL Express across 7 zones up to 30 kg, or the Economy network across 19 routes to Europe, the Gulf, Asia, North America and Oceania — all quoted in NPR."
-      />
+      <DynamicSeo page="international-rates" />
       <PageHeader
         eyebrow="International Shipping · Express & Economy"
         title="Know your rate before you ship"

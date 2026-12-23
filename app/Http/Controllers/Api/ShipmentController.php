@@ -3,18 +3,18 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Support\RateCard;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
 class ShipmentController extends Controller
 {
-    public function stats(): JsonResponse
+    public function stats(RateCard $rates): JsonResponse
     {
         return response()->json([
-            'parcels_delivered' => 30_000_000,
             'staff_current' => 50,
             'staff_target' => 1000,
-            'locations' => 556,
+            'locations' => $rates->destinationCount(),
             'districts' => 77,
             'sla_hours_min' => 4,
             'sla_hours_max' => 6,
@@ -22,24 +22,13 @@ class ShipmentController extends Controller
         ]);
     }
 
+    /** Parcel status lives in the parcel system. This site has none to give. */
     public function track(string $trackingId): JsonResponse
     {
-        $district = $this->resolveDistrict($trackingId);
-
         return response()->json([
-            'tracking_id' => $trackingId,
-            'status' => 'in_transit',
-            'current_district' => $district['name'],
-            'lat' => $district['lat'],
-            'lng' => $district['lng'],
-            'progress' => 0.62,
-            'eta_minutes' => rand(15, 240),
-            'history' => [
-                ['at' => now()->subHours(5)->toIso8601String(), 'event' => 'Picked up at Hadigaun HQ'],
-                ['at' => now()->subHours(3)->toIso8601String(), 'event' => 'Sorted at Kathmandu hub'],
-                ['at' => now()->subHour()->toIso8601String(), 'event' => "En route to {$district['name']}"],
-            ],
-        ]);
+            'message' => 'Parcel status is in the parcel system.',
+            'tracking_url' => config('seo.tracking_url'),
+        ], 404);
     }
 
     public function districts(): JsonResponse
@@ -57,13 +46,6 @@ class ShipmentController extends Controller
 
         // broadcast(new RiderPing($data)); // wire to Reverb when configured
         return response()->json(['ok' => true, 'received' => $data]);
-    }
-
-    private function resolveDistrict(string $trackingId): array
-    {
-        $list = $this->districtList();
-        $idx = abs(crc32($trackingId)) % count($list);
-        return $list[$idx];
     }
 
     /** @return array<int,array{name:string,lat:float,lng:float}> */

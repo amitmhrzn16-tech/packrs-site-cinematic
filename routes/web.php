@@ -1,7 +1,15 @@
 <?php
 
+use App\Http\Controllers\SearchPageController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/{any?}', function () {
-    return view('app');
-})->where('any', '.*');
+Route::get('/sitemap.xml', [SearchPageController::class, 'sitemap']);
+
+Route::get('/delivery', [SearchPageController::class, 'deliveryIndex']);
+Route::get('/delivery/kathmandu-to-{city}', [SearchPageController::class, 'deliveryCity']);
+Route::get('/online-business-delivery', [SearchPageController::class, 'onlineBusiness']);
+Route::view('/privacy-policy', 'pages.privacy');
+Route::get('/ne', [SearchPageController::class, 'nepali']);
+
+// Everything else is the React app, or a real "not found".
+Route::get('/{any?}', [SearchPageController::class, 'app'])->where('any', '.*');

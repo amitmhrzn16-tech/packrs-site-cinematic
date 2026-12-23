@@ -8,18 +8,16 @@ async function get(path) {
 
 export const api = {
   stats: () => get('/stats'),
-  track: (id) => get(`/track/${encodeURIComponent(id)}`),
-  districts: () => get('/districts'),
+  cityRates: () => get('/city-rates'),
   // NRB daily rate, for USD-quoted international tariffs billed in NPR.
   forex: (iso3 = 'USD') => get(`/forex/${encodeURIComponent(iso3)}`),
 };
 
 // Fallback when backend isn't running yet — keeps the demo standalone.
 export const fallbackStats = {
-  parcels_delivered: 30_000_000,
   staff_current: 50,
   staff_target: 1000,
-  locations: 556,
+  locations: 584,
   districts: 77,
   sla_hours_min: 4,
   sla_hours_max: 6,

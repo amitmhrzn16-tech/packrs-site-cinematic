@@ -9,6 +9,7 @@ export const site = {
   phone: '+977-9801367205',
   phoneDisplay: '+977 9801 367 205',
   email: 'packrs24@gmail.com',
+  trackingUrl: 'https://dms.packrscourier.com.np',
   address: {
     street: 'Hadigaun, Kathmandu Valley',
     locality: 'Kathmandu',

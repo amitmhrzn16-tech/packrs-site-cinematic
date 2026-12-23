@@ -2,6 +2,7 @@ import { Link, useParams, Navigate } from 'react-router-dom';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { site } from '../lib/site.js';
 import PageHeader from '../components/site/PageHeader.jsx';
+import PageSections from '../components/site/PageSections.jsx';
 import DynamicSeo from '../components/site/DynamicSeo.jsx';
 
 const benefits = [
@@ -20,7 +21,7 @@ export default function ServiceDetailPage() {
 
   return (
     <>
-      <DynamicSeo page={`services/${service.slug}`} title={`${service.name} — Packrs Courier`} description={service.description} />
+      <DynamicSeo page={`services/${service.slug}`} />
       <PageHeader eyebrow="Service" title={service.name} description={service.description} />
       <section className="pb-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
@@ -42,6 +43,8 @@ export default function ServiceDetailPage() {
               <a href={`tel:${site.phone}`} className="btn-ghost">Call {site.phoneDisplay}</a>
             </div>
           </div>
+
+          <PageSections path={`/services/${service.slug}`} className="mt-16" />
 
           <div className="mt-12">
             <h3 className="text-sm font-semibold uppercase tracking-widest text-white/50">Other services</h3>

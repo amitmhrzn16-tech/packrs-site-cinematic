@@ -1,0 +1,154 @@
+{
+  "/": {
+    "slug": "home",
+    "title": "Courier Service in Nepal | COD & Home Delivery | Packrs Courier",
+    "description": "Packrs Courier picks up and delivers parcels in Kathmandu Valley and to 584 destinations across Nepal, with cash on delivery for online sellers. See rates and book a pickup.",
+    "h1": "Courier service in Kathmandu and across Nepal",
+    "sections": [
+      {
+        "h": "Parcel delivery from Kathmandu to the rest of Nepal",
+        "p": [
+          "Packrs Courier collects parcels from your door in Kathmandu, Lalitpur and Bhaktapur. We deliver inside the valley, and send parcels to 584 destinations outside it, to a branch or to the customer's home.",
+          "Delivery inside the valley is Rs 100 for up to 3 kg. Outside the valley, the price depends on the destination and covers the first 2 kg."
+        ],
+        "links": [
+          {
+            "href": "/rates",
+            "label": "Check a delivery rate"
+          },
+          {
+            "href": "/delivery",
+            "label": "Delivery rates by city"
+          }
+        ]
+      },
+      {
+        "h": "Made for online shops and Instagram sellers",
+        "p": [
+          "If you sell on Instagram, Facebook, TikTok or your own site, we pick up your orders, deliver them, and collect the payment from your customer at the door."
+        ],
+        "links": [
+          {
+            "href": "/online-business-delivery",
+            "label": "Delivery for online businesses"
+          },
+          {
+            "href": "/services/cash-on-delivery",
+            "label": "How cash on delivery works"
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "q": "Is it Packrs Courier or Packers Courier?",
+        "a": "The name is Packrs Courier, without the second \"e\". Many people type Packers Courier or Pakers Courier when they search for us. We deliver parcels. We are not a house-moving company."
+      }
+    ]
+  },
+  "/services": {
+    "slug": "services",
+    "title": "Courier & Delivery Services in Kathmandu | Packrs Courier",
+    "description": "Same-day delivery in Kathmandu Valley, cash on delivery, door-to-door pickup and delivery for online shops. See what Packrs Courier does and book a pickup."
+  },
+  "/services/same-day-delivery": {
+    "slug": "services/same-day-delivery",
+    "title": "Same-Day Delivery in Kathmandu Valley | Packrs Courier",
+    "description": "Same-day parcel delivery in Kathmandu, Lalitpur and Bhaktapur, picked up from your door. Rs 100 for up to 3 kg inside the valley. Book a pickup online."
+  },
+  "/services/cash-on-delivery": {
+    "slug": "services/cash-on-delivery",
+    "title": "Cash on Delivery (COD) Courier in Nepal | Packrs Courier",
+    "description": "Send the parcel first and get paid when it arrives. Packrs collects cash on delivery from your customers and passes it on to you. For online shops in Nepal.",
+    "sections": [
+      {
+        "h": "How cash on delivery works",
+        "steps": [
+          "You book a pickup and tell us the amount to collect for each parcel.",
+          "Our rider picks the parcels up from your address.",
+          "The customer pays when the parcel is handed over.",
+          "We pass the money we collected on to you, on the payout schedule agreed when you sign up."
+        ]
+      },
+      {
+        "h": "Before you send a COD parcel",
+        "list": [
+          "Write the exact amount to collect on the label, and the same amount in the booking.",
+          "Give a phone number that the customer answers.",
+          "For a parcel going outside Kathmandu Valley, call us first to confirm that COD is available at that destination."
+        ],
+        "links": [
+          {
+            "href": "/online-business-delivery",
+            "label": "Delivery for online businesses"
+          },
+          {
+            "href": "/rates",
+            "label": "Check a delivery rate"
+          }
+        ]
+      }
+    ]
+  },
+  "/services/ecommerce-fulfillment": {
+    "slug": "services/ecommerce-fulfillment",
+    "title": "E-commerce Order Pickup & Delivery in Nepal | Packrs Courier",
+    "description": "Order pickup, packing and delivery for Instagram shops, Daraz resellers and online stores in Kathmandu Valley. Talk to Packrs Courier about your orders."
+  },
+  "/services/door-to-door-pickup": {
+    "slug": "services/door-to-door-pickup",
+    "title": "Parcel Pickup from Your Door in Kathmandu | Packrs Courier",
+    "description": "Book a pickup online and a Packrs rider comes to your home, shop or office in Kathmandu, Lalitpur or Bhaktapur. No trip to a courier office."
+  },
+  "/services/intra-valley-transport": {
+    "slug": "services/intra-valley-transport",
+    "title": "Bulk & Fragile Parcel Transport in Kathmandu | Packrs Courier",
+    "description": "Larger shipments, documents and fragile parcels moved between any two points inside Kathmandu Valley by Packrs Courier."
+  },
+  "/coverage": {
+    "slug": "coverage",
+    "title": "Delivery Areas: Kathmandu Valley & All Nepal | Packrs Courier",
+    "description": "Packrs picks up and delivers across Kathmandu, Lalitpur, Bhaktapur, Kirtipur and Thimi, and sends parcels to 584 destinations outside the valley."
+  },
+  "/rates": {
+    "slug": "rates",
+    "title": "Courier Rates in Nepal per kg | Delivery Charge Calculator | Packrs",
+    "description": "Courier charges in Nepal by weight and city. Rs 100 for up to 3 kg inside Kathmandu Valley. Prices for 584 destinations outside the valley, worked out instantly.",
+    "sections": [
+      {
+        "h": "How courier charges are worked out",
+        "list": [
+          "Inside Kathmandu Valley: Rs 100 for up to 3 kg, then Rs 50 for each extra kg.",
+          "Outside the valley, picked up at the branch: one price per destination that covers up to 2 kg. Each extra kg costs half that price.",
+          "Outside the valley, delivered to the home: Rs 50 more than branch pickup for the first 2 kg. Each extra kg costs half the home delivery price.",
+          "Part of a kg counts as a full kg."
+        ]
+      }
+    ]
+  },
+  "/rates/international": {
+    "slug": "international-rates",
+    "title": "International Courier Rates from Nepal | Packrs Courier",
+    "description": "Send parcels and documents abroad from Nepal by Express or Economy. Pick the country and weight to see the price in rupees."
+  },
+  "/book": {
+    "slug": "book",
+    "title": "Book a Courier Pickup in Kathmandu | Packrs Courier",
+    "description": "Tell us where to pick up and how many parcels you send. For online shops, retail shops and one-time parcels in Kathmandu Valley."
+  },
+  "/track": {
+    "slug": "track",
+    "title": "Track Your Packrs Courier Parcel",
+    "description": "Check where your Packrs Courier parcel is with your tracking ID, or call us and we will look it up for you."
+  },
+  "/about": {
+    "slug": "about",
+    "title": "About Packrs Courier | Courier Company in Kathmandu",
+    "description": "Packrs Courier is a Kathmandu courier company built for Nepali online sellers. Read how we started and who we deliver for."
+  },
+  "/contact": {
+    "slug": "contact",
+    "title": "Packrs Courier Contact Number & Office | Kathmandu",
+    "description": "Call or email Packrs Courier in Kathmandu about a pickup, a delivery or a business account."
+  }
+}
