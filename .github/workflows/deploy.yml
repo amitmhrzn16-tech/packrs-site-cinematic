@@ -13,72 +13,22 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Record host key
         run: |
           mkdir -p ~/.ssh
           ssh-keyscan -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
 
-      - name: Run deploy on server
+      - name: Update the site on the server
         uses: appleboy/ssh-action@v1.2.2
+        env:
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_ORIGIN_URL: ${{ secrets.DEPLOY_ORIGIN_URL }}
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           command_timeout: 30m
-          script: |
-            set -euo pipefail
-            DEPLOY_PATH_RAW='${{ secrets.DEPLOY_PATH }}'
-            DEPLOY_PATH="$(printf '%s' "$DEPLOY_PATH_RAW" | tr -d '\r' | sed 's/^"//; s/"$//; s/[[:space:]]*$//')"
-            if [ -z "$DEPLOY_PATH" ]; then
-              echo "ERROR: DEPLOY_PATH secret is empty."
-              exit 1
-            fi
-            echo "Deploy path: $DEPLOY_PATH"
-            cd "$DEPLOY_PATH"
-            if [ ! -e .git ]; then
-              echo "ERROR: DEPLOY_PATH is not a git clone (.git missing). Clone the repo here first."
-              exit 1
-            fi
-            if ! git remote get-url origin >/dev/null 2>&1; then
-              ORIGIN_URL="${{ secrets.DEPLOY_ORIGIN_URL }}"
-              if [ -z "$ORIGIN_URL" ]; then
-                ORIGIN_URL="git@github.com:amitmhrzn16-tech/packrs-site-cinematic.git"
-              fi
-              echo "Adding missing git remote origin -> $ORIGIN_URL"
-              git remote add origin "$ORIGIN_URL"
-            fi
-            echo "Using origin: $(git remote get-url origin)"
-
-            # Someone working on the server as another login leaves files this
-            # login can't replace. Take those back, and stop before touching the
-            # site if that isn't allowed. storage, bootstrap/cache and .env stay
-            # with whoever owns them, since the web server writes there.
-            not_ours() {
-              find . \( -path ./storage -o -path ./bootstrap/cache -o -path ./.env \) -prune \
-                -o ! -user "$(id -un)" -print
-            }
-            if [ -n "$(not_ours | head -n 1)" ]; then
-              echo "Taking back files left by another login"
-              if ! not_ours | tr '\n' '\0' | sudo -n xargs -0 -r chown -h "$(id -un):$(id -gn)"; then
-                echo "ERROR: some files belong to another login and this one may not change that."
-                echo "On the server, in the site folder, run: sudo chown -R $(id -un) .git"
-                exit 1
-              fi
-            fi
-
-            # Keep whatever was changed by hand on the server before replacing it.
-            STAMP="$(date +%Y%m%d-%H%M%S)"
-            git tag "server-before-$STAMP"
-            CHANGED="$(mktemp)"
-            { git diff --name-only HEAD; git ls-files --others --exclude-standard; } \
-              | while IFS= read -r f; do if [ -e "$f" ]; then printf '%s\n' "$f"; fi; done > "$CHANGED"
-            if [ -s "$CHANGED" ]; then
-              mkdir -p "$HOME/site-backups" && chmod 700 "$HOME/site-backups"
-              tar czf "$HOME/site-backups/before-$STAMP.tgz" -T "$CHANGED"
-              echo "Kept $(wc -l < "$CHANGED") files that were changed on the server"
-            fi
-            rm -f "$CHANGED"
-
-            git fetch origin main
-            git reset --hard origin/main
-            bash scripts/deploy.sh
+          envs: DEPLOY_PATH,DEPLOY_ORIGIN_URL
+          script_path: scripts/server-update.sh
