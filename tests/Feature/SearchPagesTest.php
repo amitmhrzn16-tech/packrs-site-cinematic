@@ -18,7 +18,7 @@ class SearchPagesTest extends TestCase
         $this->withoutVite();
     }
 
-    public function test_every_react_page_has_its_own_title_description_and_heading_in_the_first_html(): void
+    public function test_every_page_has_its_own_title_description_and_heading_in_the_first_html(): void
     {
         $titles = [];
         $descriptions = [];

@@ -1,6 +1,7 @@
-{{-- Everything Google and link previews read. $title, $description, $path; optional $ogImage, $crumbs, $index, $languages --}}
+{{-- Everything Google and link previews read. $title, $description, $path; optional $ogImage, $crumbs, $index, $languages, $faqs, $seo (the admin's SEO row) --}}
 @php
-    $url = config('seo.url').($path === '/' ? '/' : $path);
+    $seo = $seo ?? null;
+    $url = $seo?->canonical_url ?: config('seo.url').($path === '/' ? '/' : $path);
     $image = ($ogImage ?? null) ?: config('seo.url').'/og.png';
     $graph = [[
         '@type' => 'LocalBusiness',
@@ -40,16 +41,19 @@
 @endphp
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $description }}">
-<meta name="robots" content="{{ ($index ?? true) ? 'index,follow' : 'noindex,follow' }}">
+<meta name="robots" content="{{ ($index ?? true) ? 'index' : 'noindex' }},{{ ($seo?->robots_follow ?? true) ? 'follow' : 'nofollow' }}">
+@if (! empty($seo?->keywords))
+<meta name="keywords" content="{{ implode(', ', (array) $seo->keywords) }}">
+@endif
 <link rel="canonical" href="{{ $url }}">
 @foreach ($languages ?? [] as $code => $langPath)
 <link rel="alternate" hreflang="{{ $code }}" href="{{ config('seo.url').$langPath }}">
 @endforeach
-<meta property="og:type" content="website">
+<meta property="og:type" content="{{ $seo?->og_type ?: 'website' }}">
 <meta property="og:site_name" content="{{ config('seo.name') }}">
-<meta property="og:title" content="{{ $title }}">
-<meta property="og:description" content="{{ $description }}">
+<meta property="og:title" content="{{ $seo?->og_title ?: $title }}">
+<meta property="og:description" content="{{ $seo?->og_description ?: $description }}">
 <meta property="og:url" content="{{ $url }}">
 <meta property="og:image" content="{{ $image }}">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="{{ $seo?->twitter_card ?: 'summary_large_image' }}">
 <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>

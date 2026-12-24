@@ -1,45 +1,97 @@
+{{-- Every public page. The React app in app.blade.php is only the admin. --}}
 @php
-    $nav = ['/' => 'Home', '/services' => 'Services', '/coverage' => 'Coverage', '/rates' => 'Rates', '/online-business-delivery' => 'Online shops', '/track' => 'Track', '/contact' => 'Contact'];
     $lang = $lang ?? 'en';
+    $ne = $lang === 'ne';
+    $here = '/'.ltrim(request()->path(), '/');
+    $phone = config('seo.phone');
 @endphp
 <!doctype html>
 <html lang="{{ $lang }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffd91a">
         @include('partials.icons')
         @yield('head')
-        @vite(['resources/js/index.css'])
+        <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+        @vite(['resources/css/site.css', 'resources/js/site.js'])
     </head>
     <body>
-        <header class="border-b border-white/10">
-            <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4 sm:px-6">
-                <a href="/"><img src="/packrs-logo.png" alt="Packrs Courier" width="83" height="40" class="h-10 w-auto"></a>
-                <nav aria-label="Main" class="order-last flex w-full flex-wrap gap-x-5 gap-y-2 text-sm text-white/80 md:order-none md:w-auto">
-                    @foreach ($nav as $href => $label)
-                        <a class="py-1 hover:text-white" href="{{ $href }}">{{ $label }}</a>
+        <a class="skip" href="#main">Skip to the page</a>
+        <header class="top">
+            <div class="bar">
+                <a class="logo" href="/"><img src="/packrs-logo.png" alt="Packrs Courier, home" width="83" height="40"></a>
+                <nav id="menu" aria-label="Main">
+                    @foreach (config('site.nav') as $href => $label)
+                        <a href="{{ $href }}" @if ($here === $href) aria-current="page" @endif>{{ $label }}</a>
                     @endforeach
                 </nav>
-                <a href="/book" class="btn-glow text-sm">Book pickup</a>
+                <a class="btn" href="/book">{{ $ne ? 'पिकअप बुक' : 'Book a pickup' }}</a>
+                <button class="menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i></button>
             </div>
         </header>
-        <main class="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+        <main id="main">
             @yield('main')
         </main>
-        <footer class="border-t border-white/10 text-sm text-white/60">
-            <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 sm:px-6">
-                <p><strong class="text-white/80">Packrs Courier</strong>, Kathmandu, Nepal ·
-                    <a class="hover:text-white" href="tel:{{ config('seo.phone') }}">{{ config('seo.phone_display') }}</a> ·
-                    <a class="hover:text-white" href="mailto:{{ config('seo.email') }}">{{ config('seo.email') }}</a></p>
-                <p class="flex flex-wrap gap-x-5 gap-y-2">
-                    <a class="hover:text-white" href="/delivery">Delivery by city</a>
-                    <a class="hover:text-white" href="/services/cash-on-delivery">Cash on delivery</a>
-                    <a class="hover:text-white" href="/rates/international">International rates</a>
-                    <a class="hover:text-white" href="/about">About</a>
-                    <a class="hover:text-white" href="/privacy-policy">Privacy policy</a>
-                    <a class="hover:text-white" href="{{ $lang === 'ne' ? '/' : '/ne' }}" lang="{{ $lang === 'ne' ? 'en' : 'ne' }}">{{ $lang === 'ne' ? 'English' : 'नेपाली' }}</a>
-                </p>
+        <footer class="foot">
+            <div class="wrap">
+                <div class="big on-ink">
+                    <h2>{{ $ne ? 'पठाउनु छ? हामी लिन आउँछौं।' : 'Got a parcel? We’ll come and get it.' }}</h2>
+                    <p class="btns">
+                        <a class="btn" href="/book">{{ $ne ? 'पिकअप बुक गर्नुहोस्' : 'Book a pickup' }}</a>
+                        <a class="btn line" href="tel:{{ $phone }}">{{ $ne ? 'फोन' : 'Call' }} {{ config('seo.phone_display') }}</a>
+                    </p>
+                </div>
+                <div class="cols">
+                    <div>
+                        <h3>Services</h3>
+                        <ul>
+                            @foreach (config('site.services') as $slug => $s)
+                                <li><a href="/services/{{ $slug }}">{{ $s['name'] }}</a></li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>Sending</h3>
+                        <ul>
+                            <li><a href="/rates">Delivery rates</a></li>
+                            <li><a href="/rates/international">International rates</a></li>
+                            <li><a href="/delivery">Delivery by city</a></li>
+                            <li><a href="/online-business-delivery">For online shops</a></li>
+                            <li><a href="/track">Track a parcel</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>Company</h3>
+                        <ul>
+                            <li><a href="/about">About us</a></li>
+                            <li><a href="/coverage">Where we deliver</a></li>
+                            <li><a href="/contact">Contact</a></li>
+                            <li><a href="/privacy-policy">Privacy policy</a></li>
+                            <li><a href="{{ $ne ? '/' : '/ne' }}" lang="{{ $ne ? 'en' : 'ne' }}">{{ $ne ? 'English' : 'नेपाली' }}</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>Reach us</h3>
+                        <ul>
+                            <li><a href="tel:{{ $phone }}">{{ config('seo.phone_display') }}</a></li>
+                            <li><a href="mailto:{{ config('seo.email') }}">{{ config('seo.email') }}</a></li>
+                            <li><a href="{{ config('seo.profiles.0') }}" rel="noopener">Instagram</a></li>
+                            <li><a href="{{ config('seo.profiles.1') }}" rel="noopener">TikTok</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="end">
+                    <p>© {{ date('Y') }} {{ config('seo.name') }}, Hadigaun, Kathmandu</p>
+                    <p>{{ config('site.hours') }}</p>
+                </div>
             </div>
+            <div class="word" aria-hidden="true">PACKRS</div>
         </footer>
+        <nav class="thumb" aria-label="Quick links">
+            <a href="tel:{{ $phone }}">{{ $ne ? 'फोन' : 'Call' }}</a>
+            <a href="/track">{{ $ne ? 'ट्र्याक' : 'Track' }}</a>
+            <a href="/book">{{ $ne ? 'पिकअप बुक' : 'Book a pickup' }}</a>
+        </nav>
     </body>
 </html>

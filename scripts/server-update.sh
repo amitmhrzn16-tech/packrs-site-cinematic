@@ -66,11 +66,14 @@ old_answers() { [ "$(get / "$BODY")" = 200 ]; }
 # PHP can take a few seconds to notice that files were swapped.
 settle() { for i in 1 2 3 4 5 6; do if "$@"; then return 0; fi; sleep 3; done; return 1; }
 healthy() {
-  [ "$(get / "$BODY")" = 200 ] && grep -q 'id="root"' "$BODY" && grep -q 'rel="canonical"' "$BODY" || { echo "Check failed: home page"; return 1; }
-  js="$(grep -oE '/build/assets/main-[A-Za-z0-9_-]+\.js' "$BODY" | head -n 1)"
+  [ "$(get / "$BODY")" = 200 ] && grep -q '<h1' "$BODY" && grep -q 'rel="canonical"' "$BODY" || { echo "Check failed: home page"; return 1; }
+  css="$(grep -oE '/build/assets/site-[A-Za-z0-9_-]+\.css' "$BODY" | head -n 1)"
+  js="$(grep -oE '/build/assets/site-[A-Za-z0-9_-]+\.js' "$BODY" | head -n 1)"
+  [ -n "$css" ] && [ "$(get "$css" "$BODY")" = 200 ] || { echo "Check failed: page design"; return 1; }
   [ -n "$js" ] && [ "$(get "$js" "$BODY")" = 200 ] || { echo "Check failed: page script"; return 1; }
+  [ "$(get /book "$BODY")" = 200 ] && grep -q 'id="book"' "$BODY" || { echo "Check failed: pickup form"; return 1; }
   [ "$(get /sitemap.xml "$BODY")" = 200 ] && grep -q '<urlset' "$BODY" || { echo "Check failed: sitemap"; return 1; }
-  [ "$(get /admin/login "$BODY")" = 200 ] || { echo "Check failed: admin sign-in page"; return 1; }
+  [ "$(get /admin/login "$BODY")" = 200 ] && grep -q 'id="root"' "$BODY" || { echo "Check failed: admin sign-in page"; return 1; }
   [ "$(get /api/v1/content/home "$BODY")" = 200 ] || { echo "Check failed: database pages"; return 1; }
 }
 

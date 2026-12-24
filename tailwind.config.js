@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./resources/views/**/*.blade.php', './resources/js/**/*.{js,jsx,ts,tsx}'],
+  content: ['./resources/js/**/*.{js,jsx,ts,tsx}'],
   theme: {
     extend: {
       colors: {
