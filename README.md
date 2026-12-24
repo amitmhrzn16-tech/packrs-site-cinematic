@@ -1,6 +1,6 @@
 # Packrs Courier 3.0 — Interactive 3D Ecosystem
 
-Cinematic logistics landing page for **Packrs Courier** (Hadigaun, KTM). **Laravel 13** serves the **React + React Three Fiber** app and the JSON API from a single project root.
+Website of **Packrs Courier** (Hadigaun, KTM). **Laravel 13** serves the public pages as plain HTML (Blade), the React admin and the JSON API from a single project root.
 
 ## Quick start
 
@@ -63,7 +63,9 @@ Public JSON routes live under `/api/v1` (see `routes/api.php`). CORS uses `APP_U
 
 ## The Happiness Journey — 5 scroll zones
 
-`resources/js/scene/Scene.jsx` drives a single `ScrollControls` canvas. See the original product notes in `ARCHITECTURE.md` for zone breakdowns and performance notes.
+The front page (`resources/views/pages/home.blade.php`) has five scenes. Each is a picture in `public/ride` first; `resources/js/motion.js` then loads the 3D ride in `resources/js/ride` where the phone can draw it. The pictures are drawn from the same model, so draw them again when `world.js` changes.
+
+The words come from `resources/content/site-text.json`, and an admin can change them in Pages & Modules. `resources/js/lib/contentSchema.js` gives the admin the same list.
 
 ## Client login
 

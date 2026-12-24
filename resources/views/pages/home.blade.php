@@ -1,124 +1,104 @@
+{{-- The words are the editable ones from Pages & Modules (App\Support\SiteText). The scenes behind them:
+     still pictures first, then the 3D ride in resources/js/ride where the phone can draw it. --}}
 @extends('layouts.site')
 @section('head')
     @include('partials.head', ['title' => $page['title'], 'description' => $page['description'], 'path' => $page['path'], 'index' => $page['index'], 'ogImage' => $page['og_image'], 'seo' => $page['seo'], 'languages' => ['en' => '/', 'ne' => '/ne']])
+    <link rel="preload" as="image" href="/ride/1-tall.webp" media="(orientation: portrait)" fetchpriority="high">
+    <link rel="preload" as="image" href="/ride/1-wide.webp" media="(orientation: landscape)" fetchpriority="high">
 @endsection
 @php
-    $valley = config('site.valley');
-    $rs = fn ($v) => 'Rs '.number_format($v);
-    $steps = [
-        ['You book', 'Fill in the pickup form or call us. Tell us where the parcel is and where it goes.', 'phone'],
-        ['We pick it up', 'A rider comes to your home, shop or office in Kathmandu, Lalitpur or Bhaktapur.', 'bike'],
-        ['It travels', 'Inside the valley it goes out the same day. For the rest of Nepal it goes to the branch nearest your customer.', 'box'],
-        ['We hand it over', 'Your customer gets the parcel. If it is cash on delivery, they pay when they get it.', 'door'],
-        ['You get your money', 'We pay you the COD amount within 48 hours of the delivery.', 'cash'],
-    ];
+    $pins = $cities->filter(fn ($c) => config("site.map.{$c['slug']}"))->values()->map(fn ($c) => [
+        'name' => $c['name'], 'path' => $c['path'], 'branch' => $c['branch_rate'], 'home' => $c['home_rate'],
+        'x' => config("site.map.{$c['slug']}.0"), 'y' => config("site.map.{$c['slug']}.1"),
+    ]);
+    $scenes = ['home' => 'Hadigaun', 'about' => 'Rush', 'services' => 'Map', 'tracking' => 'Track', 'success' => 'COD'];
 @endphp
 @section('main')
-<section class="hero">
-    <div class="wrap">
-        <div class="words">
-            <h1>{{ $t['hero_title'] }}</h1>
-            <p class="lead">{{ $t['hero_text'] }}</p>
-            <p class="btns"><a class="btn" href="/book">Book a pickup</a><a class="btn line" href="/track">Track a parcel</a></p>
-        </div>
-        <div class="parcel">
-            <svg viewBox="0 0 480 420" aria-hidden="true">
-                <path fill="#fff0a0" d="M240 0 478 92 240 184 2 92Z"/>
-                <path fill="#e2b600" d="M2 92 240 184V420L2 328Z"/>
-                <path fill="#c79c00" d="M478 92 240 184V420l238-92Z"/>
-                <path fill="#fffbe2" d="M139 39 377 131l-37 15L102 53Z"/>
-                <path fill="#a98400" d="M377 131v66l-37 15v-66Z"/>
-            </svg>
-            <form class="label" id="price" action="/rates" method="get" data-base="{{ $valley['base'] }}" data-kg="{{ $valley['kg'] }}" data-extra="{{ $valley['extra'] }}">
-                <h2>What will it cost?</h2>
-                <div class="rows">
-                    <div class="row"><span>From</span><b>Kathmandu Valley</b></div>
-                    <div class="row"><label for="price-to">To</label>
-                        <select id="price-to" name="to">
-                            <option value="valley">Inside the valley</option>
-                            @foreach ($cities as $c)
-                                <option value="{{ $c['slug'] }}" data-kg="{{ $c['base_kg'] }}" data-branch="{{ $c['branch_rate'] }}" data-branch-extra="{{ $c['branch_extra'] }}" data-home="{{ $c['home_rate'] }}" data-home-extra="{{ $c['home_extra'] }}">{{ $c['name'] }}</option>
-                            @endforeach
-                            <option value="other">Somewhere else…</option>
-                        </select>
-                    </div>
-                    <div class="row"><span id="price-kg-label">Weight</span>
-                        <div class="step" role="group" aria-labelledby="price-kg-label">
-                            <button type="button" data-kg="-1" aria-label="Less weight">−</button>
-                            <output id="price-kg">1 kg</output>
-                            <button type="button" data-kg="1" aria-label="More weight">+</button>
-                        </div>
-                    </div>
+<div class="ride" id="ride" data-cities="{{ $pins->toJson() }}">
+    <script>
+        // Before the first look: can this phone draw the 3D? If not, the scenes stay pictures.
+        (function (ride) {
+            var net = navigator.connection || {}, ok = false;
+            try { ok = !!document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); } catch (e) {}
+            if (ok && !net.saveData && !/2g/.test(net.effectiveType || '') && !matchMedia('(prefers-reduced-motion: reduce)').matches) ride.classList.add('on');
+            else ride.dataset.still = '1';
+        })(document.getElementById('ride'));
+    </script>
+    <div class="stage">
+        <canvas aria-hidden="true"></canvas>
+        <div class="scrim"></div>
+    </div>
+    <div class="scenes">
+        <section class="scene morning" id="home" aria-labelledby="scene-1">
+            @include('partials.still', ['n' => 1, 'first' => true])
+            <div class="say">
+                <h1 id="scene-1"><span class="eyebrow">{{ $t['z0_eyebrow'] }}</span> <span class="shout">{{ $t['z0_title_line1'] }}<br><em>{{ $t['z0_title_line2'] }}</em></span></h1>
+                <p class="lead">{{ $t['z0_subtitle'] }}</p>
+                <p class="down">Scroll ↓</p>
+            </div>
+        </section>
+        <section class="scene rush" id="about" aria-labelledby="scene-2">
+            @include('partials.still', ['n' => 2])
+            <div class="say">
+                <p class="eyebrow">{{ $t['z1_eyebrow'] }}</p>
+                <h2 class="shout" id="scene-2">{{ $t['z1_title_line1'] }}<br><em>{{ $t['z1_title_line2'] }}</em></h2>
+                <div class="figures">
+                    <p><b class="num">{{ $t['z1_big_number'] }}</b><span>{{ $t['z1_big_number_label'] }}</span></p>
+                    <p class="glass"><span>{{ $t['z1_sla_label'] }}</span><b class="num" id="ride-clock">6.0h</b></p>
                 </div>
-                <div class="prices" id="price-out" aria-live="polite">
-                    <div><b class="num">{{ $rs($valley['base']) }}</b><span>delivered to the door, for up to {{ $valley['kg'] }} kg</span></div>
+            </div>
+        </section>
+        <section class="scene nepal" id="services" aria-labelledby="scene-3">
+            @include('partials.still', ['n' => 3])
+            <div class="say">
+                <p class="eyebrow">{{ $t['z2_eyebrow'] }}</p>
+                <h2 class="shout" id="scene-3">{{ $t['z2_title_line1'] }}<br><em>{{ $t['z2_title_line2'] }}</em></h2>
+                <p class="lead">{{ $t['z2_subtitle'] }}</p>
+                <ul class="stats">
+                    <li class="glass"><b class="num" data-count="{{ $count }}">{{ number_format($count) }}</b><span>Destinations</span></li>
+                    <li class="glass"><b class="num" data-count="{{ config('site.districts') }}">{{ config('site.districts') }}</b><span>Districts</span></li>
+                    <li class="glass"><b class="num" data-count="{{ config('site.crew') }}">{{ config('site.crew') }}</b><span>Crew on road</span></li>
+                </ul>
+            </div>
+        </section>
+        <section class="scene night" id="tracking" aria-labelledby="scene-4">
+            @include('partials.still', ['n' => 4])
+            <div class="say">
+                <p class="eyebrow">{{ $t['z3_eyebrow'] }}</p>
+                <h2 class="shout" id="scene-4">{{ $t['z3_title_line1'] }}<br><em>{{ $t['z3_title_line2'] }}</em></h2>
+                @include('partials.track-link')
+            </div>
+        </section>
+        <section class="scene door" id="success" aria-labelledby="scene-5">
+            @include('partials.still', ['n' => 5])
+            <div class="say">
+                <p class="eyebrow">{{ $t['z4_eyebrow'] }}</p>
+                <h2 class="shout" id="scene-5">{{ $t['z4_title_line1'] }}<br>{{ $t['z4_title_line2'] }}<br><em>{{ $t['z4_title_line3'] }}</em></h2>
+                <p class="lead">{{ $t['z4_subtitle'] }}</p>
+                <div class="glass reach" id="contact">
+                    <p><span>Phone</span><a href="tel:{{ config('seo.phone') }}">{{ config('seo.phone_display') }}</a></p>
+                    <p><span>Email</span><a href="mailto:{{ config('seo.email') }}">{{ config('seo.email') }}</a></p>
+                    <p><span>HQ</span>Hadigaun · Kathmandu · Nepal</p>
                 </div>
-                <div class="bars" aria-hidden="true"></div>
-                <a class="btn" href="/book">Send this parcel</a>
-            </form>
+            </div>
+        </section>
+    </div>
+    <div class="over">
+        <a class="pin-tag glass" href="/delivery" hidden><b></b><dl><div><dt>Branch pickup</dt><dd class="num"></dd></div><div><dt>Home delivery</dt><dd class="num"></dd></div></dl></a>
+        <div class="rail">
+            <i><u></u></i>
+            @foreach ($scenes as $id => $name)<a href="#{{ $id }}">{{ $name }}</a>@endforeach
+            <button type="button" class="pause" aria-label="Pause the animation" aria-pressed="false"></button>
         </div>
     </div>
-</section>
+</div>
 
 <section class="band">
-    <div class="wrap">
-        <div class="head">
-            <h2>{{ $t['map_title'] }}</h2>
-            <p class="lead soft">{{ $t['map_text'] }} We reach {{ $count }} destinations. Tap a city to see its price and areas.</p>
-        </div>
-        @include('partials.map')
-        <div class="head"></div>
-        @include('partials.city-slider')
-        <p class="btns" style="margin-top:26px"><a class="btn line" href="/rates">Search all {{ $count }} destinations</a></p>
-    </div>
-</section>
-
-<section class="band pale">
-    <div class="wrap split">
-        <div class="head">
-            <h2>{{ $t['steps_title'] }}</h2>
-            <p class="lead soft">From your door to your customer's, with one phone number to call at any point.</p>
-            <p><a class="btn line" href="/book">Book a pickup</a></p>
-        </div>
-        <ol class="stack">
-            @foreach ($steps as $i => [$title, $text, $art])
-                <li style="--i:{{ $i }}">
-                    <div><h3>{{ $title }}</h3><p class="soft">{{ $text }}</p></div>
-                    @include('partials.art', ['art' => $art])
-                </li>
-            @endforeach
-        </ol>
-    </div>
-</section>
-
-<section class="band on-ink">
-    <div class="wrap cod">
-        <div class="head">
-            <h2>{{ $t['cod_title'] }}</h2>
-            <p class="lead soft">{{ $t['cod_text'] }}</p>
-            <p class="btns"><a class="btn" href="/online-business-delivery">Delivery for online shops</a><a class="btn line" href="/services/cash-on-delivery">How COD works</a></p>
-        </div>
-        <ul class="clock">
-            <li><div><b>Your customer pays</b><span class="soft">They get the parcel and pay our rider at the door.</span></div></li>
-            <li><div><b>The 48 hours start</b><span class="soft">We count from the delivery, not from the end of the week.</span></div></li>
-            <li><div><b>The money is with you</b><span class="soft">You can buy stock and send the next orders.</span></div></li>
-        </ul>
-    </div>
-</section>
-
-<section class="band">
-    <div class="wrap">
-        <div class="head"><h2>{{ $t['services_title'] }}</h2></div>
-        @include('partials.service-rows', ['tag' => 'h3'])
-    </div>
-</section>
-
-<section class="band pale">
     <div class="wrap split even">
-        <div class="prose">@include('partials.sections', ['sections' => array_slice($page['sections'], 0, 1)])</div>
-        <div class="prose">@include('partials.sections', ['sections' => array_slice($page['sections'], 1)])</div>
+        @foreach ($page['sections'] as $s)
+            <div class="prose" data-rise>@include('partials.sections', ['sections' => [$s]])</div>
+        @endforeach
     </div>
 </section>
-
 @include('partials.faqs', ['faqs' => $page['faqs']])
 @endsection

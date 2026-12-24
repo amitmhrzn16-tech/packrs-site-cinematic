@@ -3,6 +3,7 @@
     "slug": "home",
     "title": "Courier Service in Nepal | COD & Home Delivery | Packrs Courier",
     "description": "Packrs Courier picks up and delivers parcels in Kathmandu Valley and to 584 destinations across Nepal, with cash on delivery for online sellers. See rates and book a pickup.",
+    "h1": "Courier service in Kathmandu and across Nepal",
     "sections": [
       {
         "h": "Parcel delivery from Kathmandu to the rest of Nepal",
@@ -40,22 +41,6 @@
     ],
     "faqs": [
       {
-        "q": "How much does delivery cost inside Kathmandu Valley?",
-        "a": "Rs 100 for a parcel of up to 3 kg, then Rs 50 for each extra kg. Part of a kg counts as a full kg."
-      },
-      {
-        "q": "When do I get my cash on delivery money?",
-        "a": "Within 48 hours of the delivery, inside the valley and outside it."
-      },
-      {
-        "q": "Can I send just one parcel?",
-        "a": "Yes. There is no minimum, and your business doesn't have to be registered."
-      },
-      {
-        "q": "Do you pick up outside Kathmandu Valley?",
-        "a": "Pickup is from Kathmandu, Lalitpur and Bhaktapur. If you are somewhere else, call us and we will tell you what is possible."
-      },
-      {
         "q": "Is it Packrs Courier or Packers Courier?",
         "a": "The name is Packrs Courier, without the second \"e\". Many people type Packers Courier or Pakers Courier when they search for us. We deliver parcels. We are not a house-moving company."
       }
@@ -74,7 +59,7 @@
   "/services/cash-on-delivery": {
     "slug": "services/cash-on-delivery",
     "title": "Cash on Delivery (COD) Courier in Nepal | Packrs Courier",
-    "description": "Send the parcel first and get paid when it arrives. Packrs collects cash on delivery from your customers and pays you within 48 hours. For online shops in Nepal.",
+    "description": "Send the parcel first and get paid when it arrives. Packrs collects cash on delivery from your customers and passes it on to you. For online shops in Nepal.",
     "sections": [
       {
         "h": "How cash on delivery works",
@@ -82,7 +67,7 @@
           "You book a pickup and tell us the amount to collect for each parcel.",
           "Our rider picks the parcels up from your address.",
           "The customer pays when the parcel is handed over.",
-          "We pay you the money we collected within 48 hours of the delivery."
+          "We pass the money we collected on to you, on the payout schedule agreed when you sign up."
         ]
       },
       {
@@ -90,7 +75,7 @@
         "list": [
           "Write the exact amount to collect on the label, and the same amount in the booking.",
           "Give a phone number that the customer answers.",
-          "Sending to a place that isn't one of our 18 main cities? Call us first to confirm that COD is available there."
+          "For a parcel going outside Kathmandu Valley, call us first to confirm that COD is available at that destination."
         ],
         "links": [
           {

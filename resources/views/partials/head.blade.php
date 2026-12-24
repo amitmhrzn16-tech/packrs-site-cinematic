@@ -56,4 +56,7 @@
 <meta property="og:url" content="{{ $url }}">
 <meta property="og:image" content="{{ $image }}">
 <meta name="twitter:card" content="{{ $seo?->twitter_card ?: 'summary_large_image' }}">
-<script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+<meta name="twitter:title" content="{{ $seo?->og_title ?: $title }}">
+<meta name="twitter:description" content="{{ $seo?->og_description ?: $description }}">
+<meta name="twitter:image" content="{{ $image }}">
+<script type="application/ld+json">{!! json_encode(['@@context' => 'https://schema.org', '@graph' => $graph], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>

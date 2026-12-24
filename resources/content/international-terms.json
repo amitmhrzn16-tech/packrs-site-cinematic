@@ -1,0 +1,81 @@
+{
+  "express": [
+    {
+      "highlight": true,
+      "title": "Free packing",
+      "desc": "No charge for packing materials. Rates effective 1 April 2026, quoted in NPR."
+    },
+    {
+      "title": "Delivery time: 3–5 working days",
+      "desc": "Standard delivery is 3–5 working days. Check dct.dhl.com for the accurate day.",
+      "link": "https://www.dct.dhl.com"
+    },
+    {
+      "title": "Documents & parcels",
+      "desc": "Documents up to 2 kg; parcels priced in 0.5 kg slabs to 10.5 kg, then per kilogram to 30 kg. Heavier shipments are quoted on request."
+    },
+    {
+      "title": "Document charges included",
+      "desc": "Document rates are inclusive of the Emergency Charge, TIA charge and VAT."
+    },
+    {
+      "title": "Customs clearance",
+      "desc": "NPR 900 per box for shipments above 10 kg."
+    },
+    {
+      "title": "Remote area fee",
+      "desc": "NPR 3,840 extra for delivery to out-of-city areas."
+    },
+    {
+      "title": "Bad address",
+      "desc": "NPR 3,000 per shipment if the delivery address is wrong or incomplete."
+    },
+    {
+      "title": "Overweight pieces",
+      "desc": "NPR 18,000 for any single piece above 70 kg (150 lb)."
+    }
+  ],
+  "economy": [
+    {
+      "highlight": true,
+      "title": "Quoted and billed in NPR",
+      "desc": "Every Economy rate is a selling rate in rupees: supplier cost plus 20% per shipment · 10% per kg. Rounded up to the nearest NPR 10. No exchange-rate step between the quote and the invoice. Card effective 20 September 2026, valid until further notice."
+    },
+    {
+      "title": "How the weight is priced",
+      "desc": "Up to 9.5 kg a shipment is billed at a flat price for the next 0.5 kg slab. From 10 kg it is billed per kilogram, on the weight rounded up to the next whole kilogram."
+    },
+    {
+      "title": "Volumetric weight",
+      "desc": "Chargeable weight is the higher of actual weight and (L × B × H in cm) ÷ 5,000."
+    },
+    {
+      "title": "Nepal customs clearance & TIA",
+      "desc": "NPR 1,500 per box for customs clearance in Nepal, plus a TIA charge of NPR 12 per kg. Both apply to every shipment and are charged on top of the rate."
+    },
+    {
+      "title": "Remote area charge",
+      "desc": "EUR 600 on the DPD / UPS service to EU Zone A and B when the address falls outside the carrier's standard delivery area. Call us before you book if the destination looks rural — we confirm it with the carrier first."
+    },
+    {
+      "title": "Bad address",
+      "desc": "EUR 50 if the delivery address is wrong or incomplete. Wooden box, where one is required: EUR 12 extra."
+    },
+    {
+      "title": "Weight limit per box",
+      "desc": "28 kg to the UK and all of Europe; 24 kg to the USA and Canada; 24 kg to Australia. Heavier consignments are split across boxes."
+    },
+    {
+      "title": "Restricted & surcharged goods",
+      "desc": "Dry meat to UK and Europe: NPR 500 per kg extra. Shipments routed via Frankfurt, 25 kg up to 31 kg: USD 10 extra per shipment."
+    },
+    {
+      "title": "Duty prepaid to North America",
+      "desc": "Every USA and Canada route prepays duty and tax. USA / Canada (DDP, FedEx) is priced from 0.5 kg; USA (DDP via JFK) from 5 kg and also takes food items; USA / Canada (DDP express) from 10 kg only."
+    },
+    {
+      "title": "EU zones",
+      "desc": "Zone A: Germany, Austria, Belgium, Denmark, Czech Republic, Finland, France, Monaco, Luxembourg, Netherlands, Hungary, Italy, Poland, Romania, Slovakia, Slovenia, Ireland, Portugal, Spain, Estonia, Lithuania, Latvia, Sweden. Zone B: Bulgaria, Croatia, Greece."
+    }
+  ]
+}

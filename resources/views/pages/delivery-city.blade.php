@@ -31,34 +31,37 @@
                     @endforeach
                 </tbody>
             </table>
-            <p class="hint" style="margin-top:14px">Part of a kg counts as a full kg. <a class="link" href="/rates">Work out another weight</a></p>
+            <p class="hint after">Part of a kg counts as a full kg. <a class="link" href="/rates">Work out another weight</a>.</p>
         </div>
-        <div class="prose">
-            <h2>How to send it</h2>
-            <ol>
-                <li>Book a pickup from your address in Kathmandu Valley.</li>
-                <li>Write the receiver's name, phone number and full address in {{ $n }} on the parcel.</li>
-                <li>Choose branch pickup or home delivery.</li>
-                <li>For cash on delivery, write the amount to collect on the label. We pay it to you within 48 hours of the delivery.</li>
-            </ol>
-            <p class="btns" style="margin-top:28px"><a class="btn" href="/book">Book a pickup</a><a class="btn line" href="tel:{{ config('seo.phone') }}">Call {{ config('seo.phone_display') }}</a></p>
-        </div>
+        <div>@include('partials.map', ['only' => $city['slug']])</div>
     </div>
 </section>
 @if ($city['areas'])
 <section class="band pale">
-    <div class="wrap prose" style="max-width:1240px">
-        <h2>Areas we reach in {{ $n }}</h2>
-        <p class="lead" style="max-width:80ch">{{ implode(', ', $city['areas']) }}.</p>
-        <p>If your customer's area isn't listed, call <a class="link" href="tel:{{ config('seo.phone') }}">{{ config('seo.phone_display') }}</a> before you send.</p>
+    <div class="wrap" data-rise>
+        <div class="head"><h2>Areas we reach in {{ $n }}</h2></div>
+        <p class="lead names">{{ implode(', ', $city['areas']) }}.</p>
+        <p class="after">If the customer's area isn't listed, call <a class="link" href="tel:{{ config('seo.phone') }}">{{ config('seo.phone_display') }}</a> before you send.</p>
     </div>
 </section>
 @endif
-@if ($nearby->isNotEmpty())
 <section class="band">
+    <div class="wrap prose" data-rise>
+        <h2>How to send it</h2>
+        <ol>
+            <li>Book a pickup from your address in Kathmandu Valley.</li>
+            <li>Write the receiver's name, phone number and full address in {{ $n }} on the parcel.</li>
+            <li>Choose branch pickup or home delivery.</li>
+            <li>Want the customer to pay on delivery? Call us first, and we'll confirm whether it's available for {{ $n }}.</li>
+        </ol>
+        <p class="btns"><a class="btn" href="/book">Book a pickup</a><a class="btn line" href="tel:{{ config('seo.phone') }}">Call {{ config('seo.phone_display') }}</a></p>
+    </div>
+</section>
+@if ($nearby->isNotEmpty())
+<section class="band same">
     <div class="wrap">
         <div class="head"><h2>Other cities in {{ $city['province'] }} Province</h2></div>
-        @include('partials.city-slider', ['cities' => $nearby])
+        <ul class="rows">@foreach ($nearby as $c)<li data-rise><a href="{{ $c['path'] }}"><span class="name">Kathmandu to {{ $c['name'] }}</span><span class="go" aria-hidden="true">→</span></a></li>@endforeach</ul>
     </div>
 </section>
 @endif

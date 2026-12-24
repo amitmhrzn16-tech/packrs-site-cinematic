@@ -64,9 +64,6 @@ class RateCard
             'branch_rate' => $branch->base_rate,
             'home_rate' => $home->base_rate,
             'base_kg' => $branch->base_kg_limit,
-            // What one extra kg adds, for the price checker on the home page.
-            'branch_extra' => $branch->calculate($branch->base_kg_limit + 1)['per_extra_kg'],
-            'home_extra' => $home->calculate($home->base_kg_limit + 1)['per_extra_kg'],
             'table' => collect([1, 2, 3, 5, 10])->map(fn (int $kg) => [
                 'kg' => $kg,
                 'branch' => $branch->calculate($kg)['total'],

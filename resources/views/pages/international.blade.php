@@ -1,84 +1,67 @@
-{{-- The amounts in the two lists below are also in resources/js/lib/internationalRates.js and
-     economyRates.js, which the calculator uses. PublicPagesTest fails when they differ. --}}
+{{-- The two lists come from resources/content/international-terms.json. Their amounts are also in
+     resources/js/lib, which the calculator uses. PublicPagesTest fails when they differ. --}}
 @extends('layouts.site')
 @section('head')
     @include('partials.head', ['title' => $page['title'], 'description' => $page['description'], 'path' => $page['path'], 'index' => $page['index'], 'ogImage' => $page['og_image'], 'seo' => $page['seo'], 'crumbs' => [['Home', '/'], ['Rates', '/rates'], ['International', '/rates/international']]])
 @endsection
-@php
-    $express = [
-        'Free packing' => 'We don\'t charge for packing materials. Rates are in rupees, from 1 April 2026.',
-        'Delivery in 3 to 5 working days' => 'DHL shows the exact day for your route at dct.dhl.com.',
-        'Documents and parcels' => 'Documents go up to 2 kg. Parcels are priced in steps of 0.5 kg up to 10.5 kg, then per kg up to 30 kg. Call us for anything heavier.',
-        'What a document price includes' => 'The emergency charge, the TIA charge and VAT.',
-        'Customs clearance' => 'NPR 900 per box for shipments above 10 kg.',
-        'Remote area' => 'NPR 3,840 extra for an address outside the city areas.',
-        'Wrong or incomplete address' => 'NPR 3,000 per shipment.',
-        'Very heavy pieces' => 'NPR 18,000 for a single piece above 70 kg.',
-    ];
-    $economy = [
-        'Quoted and billed in rupees' => 'What you see is what you pay for the freight. Rates are from 20 September 2026, valid until further notice.',
-        'How the weight is priced' => 'Up to 9.5 kg, one price for each step of 0.5 kg. From 10 kg, a price per kg, on the weight rounded up to the next full kg.',
-        'Big and light parcels' => 'We charge the higher of the real weight and length × width × height in cm, divided by 5,000.',
-        'Nepal customs and TIA' => 'NPR 1,500 per box for customs, plus NPR 12 per kg for TIA. Both come on top of the rate.',
-        'Remote area' => 'EUR 600 for DPD or UPS service to EU Zone A and B when the address is outside their standard area. Call us before you book, and we confirm it with the carrier first.',
-        'Wrong address and wooden box' => 'EUR 50 if the address is wrong or incomplete. EUR 12 for a wooden box, where one is needed.',
-        'Heaviest box' => '28 kg to the UK and Europe, 24 kg to the USA and Canada, and 24 kg to Australia. We split heavier loads across boxes.',
-        'Restricted goods' => 'Dry meat to the UK and Europe is NPR 500 per kg extra. Shipments of 25 kg up to 31 kg through Frankfurt are USD 10 extra.',
-        'Duty paid to the USA and Canada' => 'Every route there pays duty and tax in advance. FedEx starts at 0.5 kg, the JFK route at 5 kg and also takes food, and DDP express at 10 kg.',
-        'EU zones' => 'Zone A: Germany, Austria, Belgium, Denmark, Czech Republic, Finland, France, Monaco, Luxembourg, Netherlands, Hungary, Italy, Poland, Romania, Slovakia, Slovenia, Ireland, Portugal, Spain, Estonia, Lithuania, Latvia, Sweden. Zone B: Bulgaria, Croatia, Greece.',
-    ];
-@endphp
 @section('main')
-@include('partials.top', ['title' => 'International courier rates from Nepal', 'text' => 'Pick the country and the weight to see the price in rupees. Express when it has to arrive fast, Economy when the price matters more than the day.'])
+@php $terms = json_decode(file_get_contents(resource_path('content/international-terms.json')), true); @endphp
+@include('partials.top', ['eyebrow' => 'International Shipping · Express & Economy', 'title' => 'Know your rate before you ship', 'text' => "Pick your service level, destination, and weight — we'll tell you exactly what it costs. Express when it has to be there fast, Economy when the price matters more than the day."])
 <section class="band">
     <div class="wrap">
-        <h2 class="sr">International price calculator</h2>
         <div class="calc" id="intl">
             <form class="form">
-                <fieldset class="field"><legend>How fast?</legend>
+                <div><h2>International rate calculator</h2><p class="hint" id="intl-about">DHL Express · 7 zones · rates effective 1 April 2026</p></div>
+                <fieldset class="field"><legend>Service level</legend>
                     <div class="pick">
-                        <label><input type="radio" name="level" value="express" checked>Express, by DHL</label>
-                        <label><input type="radio" name="level" value="economy">Economy</label>
+                        <label><input type="radio" name="level" value="express" checked><span>Express <small>DHL · NPR</small></span></label>
+                        <label><input type="radio" name="level" value="economy"><span>Economy <small id="intl-routes">NPR</small></span></label>
                     </div>
                 </fieldset>
-                <div class="field"><label for="intl-to">Country</label><select class="in" id="intl-to"><option>USA</option></select></div>
-                <fieldset class="field" id="intl-kind"><legend>What are you sending?</legend>
-                    <div class="pick">
-                        <label><input type="radio" name="kind" value="Parcel" checked>Parcel, up to 30 kg</label>
-                        <label><input type="radio" name="kind" value="Document">Documents, up to 2 kg</label>
-                    </div>
-                </fieldset>
-                <div class="field" id="intl-route-box" hidden><label for="intl-route">Route</label><select class="in" id="intl-route"></select></div>
-                <div class="field"><label for="intl-kg">Weight in kg</label><input class="in num" id="intl-kg" type="number" inputmode="decimal" min="0.1" step="0.1" value="2"></div>
+                <div class="pair">
+                    <div class="field"><span class="name">From</span><p class="in fixed">Kathmandu · Nepal</p></div>
+                    <div class="field"><label for="intl-to">Destination country</label>
+                        <div class="combo"><input class="in" id="intl-to" role="combobox" aria-expanded="false" aria-controls="intl-list" aria-autocomplete="list" autocomplete="off" placeholder="Type a country…" value="USA"><div class="list" id="intl-list" role="listbox" aria-label="Destinations" hidden></div></div></div>
+                </div>
+                <div class="pair">
+                    <fieldset class="field" id="intl-kind"><legend>Service type</legend>
+                        <div class="pick">
+                            <label><input type="radio" name="kind" value="Document"><span>Document <small>≤ 2 kg</small></span></label>
+                            <label><input type="radio" name="kind" value="Parcel" checked><span>Parcel <small>≤ 30 kg</small></span></label>
+                        </div>
+                    </fieldset>
+                    <div class="field" id="intl-route-box" hidden><label for="intl-route">Route</label><select class="in" id="intl-route"></select><p class="hint" id="intl-route-hint"></p></div>
+                    <div class="field"><label for="intl-kg">Weight (kg)</label><input class="in num" id="intl-kg" type="number" inputmode="decimal" min="0.1" step="0.1" value="2" placeholder="e.g. 1.5"><p class="hint" id="intl-range">Range: 0.5 – 30 kg</p></div>
+                </div>
             </form>
-            <div class="sum" aria-live="polite">
-                <span id="intl-what">Kathmandu to USA</span>
-                <b class="total num" id="intl-total">…</b>
-                <span id="intl-how">Loading the price list.</span>
-                <noscript><span>Please call {{ config('seo.phone_display') }} for a price.</span></noscript>
-                <p class="btns" style="margin-top:12px"><a class="btn" href="tel:{{ config('seo.phone') }}">Call to send it</a></p>
+            <div class="sum">
+                <div aria-live="polite">
+                    <span>Estimated rate</span>
+                    <p class="where" id="intl-what">Kathmandu → USA</p>
+                    <b class="total num" id="intl-total">NPR …</b>
+                    <p id="intl-how"></p>
+                </div>
+                <dl id="intl-facts"></dl>
             </div>
         </div>
     </div>
 </section>
-<section class="band same">
-    <div class="wrap split even">
-        @foreach (['Express: good to know' => $express, 'Economy: good to know' => $economy] as $title => $list)
-            <div>
-                <h2 style="margin-bottom:24px">{{ $title }}</h2>
-                <div class="ask">
-                    @foreach ($list as $q => $a)
-                        <details><summary><h3>{{ $q }}</h3></summary><p>{{ $a }}</p></details>
-                    @endforeach
-                </div>
-            </div>
-        @endforeach
+@foreach (['express' => 'Express', 'economy' => 'Economy'] as $level => $name)
+<section class="band same" data-level="{{ $level }}">
+    <div class="wrap">
+        <div class="head"><h2>{{ $name }} terms &amp; surcharges</h2><p class="hint">{{ count($terms[$level]) }} things to know</p></div>
+        <ol class="terms">
+            @foreach ($terms[$level] as $term)
+                <li data-rise @if ($term['highlight'] ?? false) class="first" @endif><h3>{{ $term['title'] }}</h3><p>{{ $term['desc'] }} @isset($term['link'])<a class="link" href="{{ $term['link'] }}" target="_blank" rel="noopener noreferrer">{{ preg_replace('~^https?://(www\.)?~', '', $term['link']) }}</a>@endisset</p></li>
+            @endforeach
+        </ol>
     </div>
 </section>
+@endforeach
 <section class="band same">
-    <div class="wrap"><div class="box on-ink">
-        <h2>Sending something unusual?</h2>
-        <p class="lead soft">For big, fragile or heavier items, call us for a price before you book.</p>
+    <div class="wrap"><div class="box on-ink" data-rise>
+        <h3 class="h2">Shipping something unusual?</h3>
+        <p class="lead soft">Oversized, fragile, or beyond the weight limits above — call us for a tailored quote before you book.</p>
         <p class="btns"><a class="btn" href="tel:{{ config('seo.phone') }}">Call {{ config('seo.phone_display') }}</a><a class="btn line" href="mailto:{{ config('seo.email') }}?subject=International%20shipping%20enquiry">Email for a quote</a></p>
     </div></div>
 </section>

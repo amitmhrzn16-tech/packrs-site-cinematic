@@ -1,5 +1,7 @@
 # Packrs Courier 3.0 — Cyber-Logistics Architecture
 
+> Notes on the first design, kept for history. `README.md` describes the site as it is now.
+
 > "Speed Hero" 3D scrollytelling. React + Vite + R3F, GSAP ScrollTrigger,
 > headless Laravel API. Target: < 2s LCP on 50 Mbps.
 

@@ -1,16 +1,16 @@
 {{-- Every public page. The React app in app.blade.php is only the admin. --}}
 @php
     $lang = $lang ?? 'en';
-    $ne = $lang === 'ne';
     $here = '/'.ltrim(request()->path(), '/');
     $phone = config('seo.phone');
+    $page ??= null;
 @endphp
 <!doctype html>
 <html lang="{{ $lang }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#ffd91a">
+        <meta name="theme-color" content="#071631">
         @include('partials.icons')
         @yield('head')
         <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,30 +19,35 @@
     <body>
         <a class="skip" href="#main">Skip to the page</a>
         <header class="top">
-            <div class="bar">
+            <div class="bar" lang="en">
                 <a class="logo" href="/"><img src="/packrs-logo.png" alt="Packrs Courier, home" width="83" height="40"></a>
                 <nav id="menu" aria-label="Main">
                     @foreach (config('site.nav') as $href => $label)
-                        <a href="{{ $href }}" @if ($here === $href) aria-current="page" @endif>{{ $label }}</a>
+                        <a href="{{ $href }}" @if ($here === $href) aria-current="page" @elseif ($href === '/services' && str_starts_with($here, '/services/')) class="in-here" @endif>{{ $label }}</a>
                     @endforeach
+                    @if (! $page)<a class="menu-only" href="/online-business-delivery">Online shops</a>@endif
                 </nav>
-                <a class="btn" href="/book">{{ $ne ? 'पिकअप बुक' : 'Book a pickup' }}</a>
-                <button class="menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i></button>
+                <a class="tel" href="tel:{{ $phone }}">{{ config('seo.phone_display') }}</a>
+                <a class="btn" href="/book">Book Pickup</a>
+                <button class="menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Toggle menu"><i></i></button>
             </div>
+            <i class="read" aria-hidden="true"></i>
         </header>
         <main id="main">
             @yield('main')
         </main>
-        <footer class="foot">
+        <footer class="foot" lang="en">
             <div class="wrap">
-                <div class="big on-ink">
-                    <h2>{{ $ne ? 'पठाउनु छ? हामी लिन आउँछौं।' : 'Got a parcel? We’ll come and get it.' }}</h2>
-                    <p class="btns">
-                        <a class="btn" href="/book">{{ $ne ? 'पिकअप बुक गर्नुहोस्' : 'Book a pickup' }}</a>
-                        <a class="btn line" href="tel:{{ $phone }}">{{ $ne ? 'फोन' : 'Call' }} {{ config('seo.phone_display') }}</a>
-                    </p>
-                </div>
                 <div class="cols">
+                    <div class="about">
+                        <img src="/packrs-logo.png" alt="Packrs Courier" width="125" height="60" loading="lazy">
+                        <p>{{ config('site.description') }}</p>
+                        <ul>
+                            <li><a href="tel:{{ $phone }}">{{ config('seo.phone_display') }}</a></li>
+                            <li><a href="mailto:{{ config('seo.email') }}">{{ config('seo.email') }}</a></li>
+                            <li>Kathmandu, Bagmati Province, Nepal</li>
+                        </ul>
+                    </div>
                     <div>
                         <h3>Services</h3>
                         <ul>
@@ -54,44 +59,36 @@
                     <div>
                         <h3>Sending</h3>
                         <ul>
-                            <li><a href="/rates">Delivery rates</a></li>
-                            <li><a href="/rates/international">International rates</a></li>
-                            <li><a href="/delivery">Delivery by city</a></li>
-                            <li><a href="/online-business-delivery">For online shops</a></li>
-                            <li><a href="/track">Track a parcel</a></li>
+                            <li><a href="/rates">Delivery Rates</a></li>
+                            <li><a href="/rates/international">International Rates</a></li>
+                            <li><a href="/delivery">Delivery by City</a></li>
+                            <li><a href="/online-business-delivery">For Online Shops</a></li>
+                            <li><a href="{{ $lang === 'ne' ? '/' : '/ne' }}" lang="{{ $lang === 'ne' ? 'en' : 'ne' }}">{{ $lang === 'ne' ? 'English' : 'नेपाली' }}</a></li>
                         </ul>
                     </div>
                     <div>
                         <h3>Company</h3>
                         <ul>
-                            <li><a href="/about">About us</a></li>
-                            <li><a href="/coverage">Where we deliver</a></li>
+                            <li><a href="/about">About</a></li>
+                            <li><a href="/coverage">Coverage Area</a></li>
+                            <li><a href="/book">Book Pickup</a></li>
+                            <li><a href="/track">Track Shipment</a></li>
                             <li><a href="/contact">Contact</a></li>
-                            <li><a href="/privacy-policy">Privacy policy</a></li>
-                            <li><a href="{{ $ne ? '/' : '/ne' }}" lang="{{ $ne ? 'en' : 'ne' }}">{{ $ne ? 'English' : 'नेपाली' }}</a></li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h3>Reach us</h3>
-                        <ul>
-                            <li><a href="tel:{{ $phone }}">{{ config('seo.phone_display') }}</a></li>
-                            <li><a href="mailto:{{ config('seo.email') }}">{{ config('seo.email') }}</a></li>
-                            <li><a href="{{ config('seo.profiles.0') }}" rel="noopener">Instagram</a></li>
-                            <li><a href="{{ config('seo.profiles.1') }}" rel="noopener">TikTok</a></li>
+                            <li><a href="/privacy-policy">Privacy Policy</a></li>
                         </ul>
                     </div>
                 </div>
                 <div class="end">
-                    <p>© {{ date('Y') }} {{ config('seo.name') }}, Hadigaun, Kathmandu</p>
-                    <p>{{ config('site.hours') }}</p>
+                    <p>© {{ date('Y') }} {{ config('seo.name') }}. All rights reserved.</p>
+                    <p>Kathmandu · Lalitpur · Bhaktapur</p>
                 </div>
             </div>
             <div class="word" aria-hidden="true">PACKRS</div>
         </footer>
-        <nav class="thumb" aria-label="Quick links">
-            <a href="tel:{{ $phone }}">{{ $ne ? 'फोन' : 'Call' }}</a>
-            <a href="/track">{{ $ne ? 'ट्र्याक' : 'Track' }}</a>
-            <a href="/book">{{ $ne ? 'पिकअप बुक' : 'Book a pickup' }}</a>
+        <nav class="thumb" aria-label="Quick links" lang="en">
+            <a href="tel:{{ $phone }}">Call</a>
+            <a href="/track">Track</a>
+            <a href="/book">Book Pickup</a>
         </nav>
     </body>
 </html>

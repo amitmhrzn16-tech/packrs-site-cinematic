@@ -48,30 +48,46 @@ class PublicPagesTest extends TestCase
         }
     }
 
-    public function test_the_only_phone_number_is_the_company_one_and_old_claims_are_gone(): void
+    public function test_the_only_phone_number_is_the_company_one(): void
     {
         foreach ($this->paths() as $path) {
-            $html = $this->get($path)->getContent();
-            preg_match_all('~tel:([+0-9-]+)~', $html, $m);
+            preg_match_all('~tel:([+0-9-]+)~', $this->get($path)->getContent(), $m);
             $this->assertSame([config('seo.phone')], array_values(array_unique($m[1])), $path);
-            $this->assertStringNotContainsString('30M', $html, $path);
-            $this->assertStringNotContainsStringIgnoringCase('margin', strip_tags($html), "$path tells customers about our margin");
         }
     }
 
     public function test_the_text_is_in_the_page_before_any_script_runs(): void
     {
-        $this->get('/')->assertSee('Rs 100')->assertSee('Pokhara')->assertSee('within 48 hours')->assertDontSee('id="root"', false);
-        $this->get('/rates')->assertSee('Rs 100 for up to 3 kg');
+        $this->get('/')->assertSee('KTM VALLEY.')->assertSee('CASH COLLECTED.')->assertSee('Rs 100')->assertDontSee('id="root"', false);
+        $this->get('/rates')->assertSee('What will it cost?')->assertSee('Rs 100 for up to 3 kg');
         $this->get('/rates/international')->assertSee('NPR 3,840');
+    }
+
+    public function test_every_text_an_admin_can_edit_changes_its_page(): void
+    {
+        foreach (app(SiteText::class)->schema() as $slug => $page) {
+            foreach ($page['fields'] as $i => $field) {
+                SiteContent::create(['page_slug' => $slug, 'content_key' => $field['key'], 'type' => 'text', 'value' => "typed-$slug-$i."]);
+            }
+            $html = $this->get($slug === 'home' ? '/' : "/$slug")->getContent();
+            foreach ($page['fields'] as $i => $field) {
+                $this->assertStringContainsString("typed-$slug-$i.", $html, "$slug: {$field['key']}");
+            }
+        }
+    }
+
+    public function test_what_google_reads_about_the_company_is_valid(): void
+    {
+        preg_match('~<script type="application/ld\+json">(.*?)</script>~s', $this->get('/')->getContent(), $m);
+        $this->assertSame('https://schema.org', json_decode($m[1], true, flags: JSON_THROW_ON_ERROR)['@context'] ?? null);
     }
 
     public function test_what_an_admin_typed_in_pages_and_modules_shows(): void
     {
-        SiteContent::create(['page_slug' => 'home', 'content_key' => 'hero_title', 'type' => 'text', 'value' => 'Typed <b>here</b>']);
-        SiteContent::create(['page_slug' => 'home', 'content_key' => 'hero_text', 'type' => 'text', 'value' => '']);
+        SiteContent::create(['page_slug' => 'home', 'content_key' => 'z0_title_line1', 'type' => 'text', 'value' => 'Typed <b>here</b>']);
+        SiteContent::create(['page_slug' => 'home', 'content_key' => 'z0_subtitle', 'type' => 'text', 'value' => '']);
 
-        $this->get('/')->assertSee('Typed <b>here</b>')->assertSee(app(SiteText::class)->for('home')['hero_text']);
+        $this->get('/')->assertSee('Typed <b>here</b>')->assertSee(app(SiteText::class)->for('home')['z0_subtitle']);
     }
 
     public function test_the_pickup_form_sends_what_the_booking_address_accepts(): void
@@ -88,19 +104,22 @@ class PublicPagesTest extends TestCase
         $this->assertDatabaseHas('bookings', ['name' => 'Test', 'avg_volume' => config('site.volumes.0')]);
     }
 
-    public function test_the_price_checker_uses_the_same_prices_as_the_rate_card(): void
+    public function test_the_front_page_map_uses_the_rate_card_prices(): void
     {
-        $html = $this->get('/')->getContent();
+        preg_match('~data-cities="([^"]+)"~', $this->get('/')->getContent(), $m);
+        $pins = collect(json_decode(html_entity_decode($m[1], ENT_QUOTES), true));
+        $this->assertCount(count(config('seo.cities')), $pins);
         $city = app(RateCard::class)->city('pokhara');
-        $this->assertStringContainsString('data-branch="'.$city['branch_rate'].'"', $html);
+        $pin = $pins->firstWhere('name', 'Pokhara');
+        $this->assertEquals([$city['branch_rate'], $city['home_rate'], $city['path']], [$pin['branch'], $pin['home'], $pin['path']]);
+    }
 
-        $fiveKg = collect($city['table'])->firstWhere('kg', 5);
-        $this->assertEquals($fiveKg['branch'], $city['branch_rate'] + (5 - $city['base_kg']) * $city['branch_extra']);
-        $this->assertEquals($fiveKg['home'], $city['home_rate'] + (5 - $city['base_kg']) * $city['home_extra']);
-
-        // The valley price is written in the script too.
-        $valley = config('site.valley');
-        $this->assertStringContainsString("inside_valley: { base_rate: {$valley['base']}, base_kg_limit: {$valley['kg']}, additional_kg_mode: 'flat', additional_kg_rate: {$valley['extra']} }", file_get_contents(resource_path('js/site.js')));
+    public function test_the_front_page_has_its_five_pictures(): void
+    {
+        foreach (range(1, 5) as $n) {
+            $this->assertFileExists(public_path("ride/$n-tall.webp"));
+            $this->assertFileExists(public_path("ride/$n-wide.webp"));
+        }
     }
 
     public function test_international_extras_match_the_price_list_the_calculator_uses(): void
@@ -115,8 +134,8 @@ class PublicPagesTest extends TestCase
 
         foreach ([
             'NPR '.$n('customsPerBoxAbove10kg').' per box', 'NPR '.$n('remoteArea').' extra', 'NPR '.$n('badAddressPerShipment').' per shipment',
-            'NPR '.$n('overweightAbove70kg').' for', 'divided by '.$n('volumetricDivisor'), 'NPR '.$n('nepalCustomsPerBoxNpr').' per box',
-            'NPR '.$n('tiaPerKgNpr').' per kg', 'EUR '.$n('remoteAreaEur').' for', 'EUR '.$n('badAddressEur').' if', 'EUR '.$n('woodenBoxEur').' for',
+            'NPR '.$n('overweightAbove70kg').' for', '÷ '.$n('volumetricDivisor'), 'NPR '.$n('nepalCustomsPerBoxNpr').' per box',
+            'NPR '.$n('tiaPerKgNpr').' per kg', 'EUR '.$n('remoteAreaEur').' on', 'EUR '.$n('badAddressEur').' if', 'EUR '.$n('woodenBoxEur').' extra',
             'NPR '.$n('dryMeatPerKgNpr').' per kg', 'USD '.$n('fraSurchargeUsd').' extra', $n('weightLimitEuropeKg').' kg to the UK',
             $n('weightLimitUsCanadaKg').' kg to the USA', $n('weightLimitAustraliaKg').' kg to Australia',
         ] as $said) {

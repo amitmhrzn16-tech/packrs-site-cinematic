@@ -1,54 +1,138 @@
 {
   "home": {
-    "label": "Home",
+    "label": "Home (cinematic)",
     "fields": [
       {
-        "key": "hero_title",
-        "label": "Main heading",
+        "key": "z0_eyebrow",
+        "label": "Z0 — Eyebrow",
         "type": "text",
         "default": "Courier service in Kathmandu and across Nepal"
       },
       {
-        "key": "hero_text",
-        "label": "Text under the heading",
+        "key": "z0_title_line1",
+        "label": "Z0 — Title line 1",
         "type": "text",
-        "default": "We pick up from your door, deliver to your customer, and pay you the cash on delivery money within 48 hours of delivery."
+        "default": "KTM VALLEY."
       },
       {
-        "key": "map_title",
-        "label": "Map: heading",
+        "key": "z0_title_line2",
+        "label": "Z0 — Title line 2 (accent)",
         "type": "text",
-        "default": "Kathmandu to the rest of Nepal"
+        "default": "4–6 HOUR PROMISE."
       },
       {
-        "key": "map_text",
-        "label": "Map: text",
+        "key": "z0_subtitle",
+        "label": "Z0 — Subtitle",
         "type": "text",
-        "default": "Your customer collects the parcel at the branch, or we take it to their home for Rs 50 more."
+        "default": "From Hadigaun HQ to your customer's doorstep — every parcel carrying happiness."
       },
       {
-        "key": "steps_title",
-        "label": "Steps: heading",
+        "key": "z1_eyebrow",
+        "label": "Z1 — Eyebrow",
         "type": "text",
-        "default": "What happens to your parcel"
+        "default": "About Us · The Rush"
       },
       {
-        "key": "cod_title",
-        "label": "Cash on delivery: heading",
+        "key": "z1_title_line1",
+        "label": "Z1 — Title line 1",
         "type": "text",
-        "default": "Your customer pays at the door. You get the money within 48 hours."
+        "default": "AI-EMPOWERED"
       },
       {
-        "key": "cod_text",
-        "label": "Cash on delivery: text",
+        "key": "z1_title_line2",
+        "label": "Z1 — Title line 2 (accent)",
         "type": "text",
-        "default": "We count the 48 hours from the moment the parcel is delivered, inside the valley and outside it."
+        "default": "HAPPINESS."
       },
       {
-        "key": "services_title",
-        "label": "Services: heading",
+        "key": "z1_big_number",
+        "label": "Z1 — Big number badge",
         "type": "text",
-        "default": "What we can do for you"
+        "default": "584"
+      },
+      {
+        "key": "z1_big_number_label",
+        "label": "Z1 — Big number label",
+        "type": "text",
+        "default": "Destinations across Nepal"
+      },
+      {
+        "key": "z1_sla_label",
+        "label": "Z1 — SLA chip label",
+        "type": "text",
+        "default": "SLA"
+      },
+      {
+        "key": "z2_eyebrow",
+        "label": "Z2 — Eyebrow",
+        "type": "text",
+        "default": "Services Zone"
+      },
+      {
+        "key": "z2_title_line1",
+        "label": "Z2 — Title line 1",
+        "type": "text",
+        "default": "77 DISTRICTS."
+      },
+      {
+        "key": "z2_title_line2",
+        "label": "Z2 — Title line 2 (accent)",
+        "type": "text",
+        "default": "NATIONAL COVERAGE."
+      },
+      {
+        "key": "z2_subtitle",
+        "label": "Z2 — Subtitle",
+        "type": "text",
+        "default": "From Kathmandu to 584 destinations, to a branch or to the door."
+      },
+      {
+        "key": "z3_eyebrow",
+        "label": "Z3 — Eyebrow",
+        "type": "text",
+        "default": "Tracking"
+      },
+      {
+        "key": "z3_title_line1",
+        "label": "Z3 — Title line 1",
+        "type": "text",
+        "default": "WHERE IS"
+      },
+      {
+        "key": "z3_title_line2",
+        "label": "Z3 — Title line 2 (accent)",
+        "type": "text",
+        "default": "YOUR PARCEL?"
+      },
+      {
+        "key": "z4_eyebrow",
+        "label": "Z4 — Eyebrow",
+        "type": "text",
+        "default": "Delivery Zone"
+      },
+      {
+        "key": "z4_title_line1",
+        "label": "Z4 — Title line 1",
+        "type": "text",
+        "default": "PARCEL"
+      },
+      {
+        "key": "z4_title_line2",
+        "label": "Z4 — Title line 2",
+        "type": "text",
+        "default": "HANDED OVER."
+      },
+      {
+        "key": "z4_title_line3",
+        "label": "Z4 — Title line 3 (accent)",
+        "type": "text",
+        "default": "CASH COLLECTED."
+      },
+      {
+        "key": "z4_subtitle",
+        "label": "Z4 — Subtitle",
+        "type": "text",
+        "default": "Our rider hands over the parcel and collects the payment from your customer for you."
       }
     ]
   },
@@ -56,10 +140,16 @@
     "label": "About",
     "fields": [
       {
+        "key": "eyebrow",
+        "label": "Eyebrow",
+        "type": "text",
+        "default": "About"
+      },
+      {
         "key": "title",
         "label": "Page title",
         "type": "text",
-        "default": "A courier company built for sellers in Nepal"
+        "default": "Logistics built for Nepal, by Nepal."
       },
       {
         "key": "description",
@@ -77,25 +167,25 @@
         "key": "body_paragraph_2",
         "label": "Body paragraph 2",
         "type": "text",
-        "default": "So we built a courier service around the valley's real streets, how people really pay, and the shops that sell here. Same-day delivery is the standard, not an extra. Your COD money reaches you within 48 hours of delivery. Our riders know the back roads from Kalanki to Suryabinayak."
+        "default": "So we built a courier service designed around the valley's actual geography, its actual payment habits, and its actual sellers. Same-day as a standard, not a premium. COD remittance on a fixed schedule you can plan around. Riders who know every back road from Kalanki to Suryabinayak."
       },
       {
         "key": "body_paragraph_3",
         "label": "Body paragraph 3",
         "type": "text",
-        "default": "Today Packrs Courier delivers across Kathmandu, Lalitpur, Bhaktapur, Kirtipur and Madhyapur Thimi, and sends parcels to 584 destinations outside the valley. Whether you run a small Instagram shop or resell on Daraz, we treat every parcel as if it matters, because to your customer it does."
+        "default": "Today Packrs Courier delivers across Kathmandu, Lalitpur, Bhaktapur, Kirtipur, and Madhyapur Thimi — and we're expanding. Whether you're a one-person Instagram boutique or a full-scale Daraz reseller, we'll treat every parcel like it matters. Because to your customer, it does."
       },
       {
         "key": "pillar_1_title",
         "label": "Pillar 1 — Title",
         "type": "text",
-        "default": "Local"
+        "default": "Valley"
       },
       {
         "key": "pillar_1_body",
         "label": "Pillar 1 — Body",
         "type": "text",
-        "default": "Riders based in Kathmandu Valley, sending to all of Nepal"
+        "default": "Built exclusively for Kathmandu Valley logistics"
       },
       {
         "key": "pillar_2_title",
@@ -113,13 +203,13 @@
         "key": "pillar_3_title",
         "label": "Pillar 3 — Title",
         "type": "text",
-        "default": "Clear prices"
+        "default": "Transparent"
       },
       {
         "key": "pillar_3_body",
         "label": "Pillar 3 — Body",
         "type": "text",
-        "default": "One price per parcel, shown before you book"
+        "default": "Flat per-parcel pricing, no hidden fees"
       },
       {
         "key": "cta_label",
@@ -133,16 +223,22 @@
     "label": "Services index",
     "fields": [
       {
+        "key": "eyebrow",
+        "label": "Eyebrow",
+        "type": "text",
+        "default": "Services"
+      },
+      {
         "key": "title",
         "label": "Page title",
         "type": "text",
-        "default": "Courier and delivery services"
+        "default": "Everything we deliver."
       },
       {
         "key": "description",
         "label": "Description",
         "type": "text",
-        "default": "Five services for online shops, retail shops and one-time parcels in Kathmandu Valley."
+        "default": "Five core services covering every common parcel-logistics need across the Kathmandu Valley."
       }
     ]
   },
@@ -150,10 +246,16 @@
     "label": "Coverage",
     "fields": [
       {
+        "key": "eyebrow",
+        "label": "Eyebrow",
+        "type": "text",
+        "default": "Coverage Area"
+      },
+      {
         "key": "title",
         "label": "Page title",
         "type": "text",
-        "default": "Where we deliver"
+        "default": "Kathmandu Valley, and 584 destinations beyond it."
       },
       {
         "key": "description",
@@ -171,7 +273,7 @@
         "key": "no_area_body",
         "label": "\"Don't see your area\" body",
         "type": "text",
-        "default": "Call us and we'll tell you right away whether we can pick up from your address."
+        "default": "Coverage is constantly expanding. Call us and we'll tell you right away whether we can pick up from your address."
       }
     ]
   },
@@ -179,16 +281,22 @@
     "label": "Rates",
     "fields": [
       {
+        "key": "eyebrow",
+        "label": "Eyebrow",
+        "type": "text",
+        "default": "Rates"
+      },
+      {
         "key": "title",
         "label": "Page title",
         "type": "text",
-        "default": "Courier rates in Nepal"
+        "default": "What will it cost?"
       },
       {
         "key": "description",
         "label": "Description",
         "type": "text",
-        "default": "Choose where the parcel is going and how much it weighs. The price shows straight away."
+        "default": "Pick a service type and weight to see your delivery price instantly. The same formula our CRM and riders use — no hidden fees."
       },
       {
         "key": "custom_heading",
@@ -200,7 +308,7 @@
         "key": "custom_body",
         "label": "\"Custom rate?\" body",
         "type": "text",
-        "default": "Do you send many parcels, or is your destination missing from the list? Call us and we'll give you a price."
+        "default": "Bulk volumes, recurring deliveries, or destinations not listed here — call us and we'll quote you a tailored rate within minutes."
       }
     ]
   },
@@ -208,16 +316,22 @@
     "label": "Book a Pickup",
     "fields": [
       {
+        "key": "eyebrow",
+        "label": "Eyebrow",
+        "type": "text",
+        "default": "Book a pickup"
+      },
+      {
         "key": "title",
         "label": "Page title",
         "type": "text",
-        "default": "Book a courier pickup"
+        "default": "Tell us about your business."
       },
       {
         "key": "description",
         "label": "Description",
         "type": "text",
-        "default": "Tell us where to pick up and what you send. We'll call you to confirm the pickup and the price."
+        "default": "Set up a Packrs pickup partnership — we'll match you with the right pricing, COD schedule, and rider zone. Need a quick price first? Try the rate calculator."
       }
     ]
   },
@@ -225,10 +339,16 @@
     "label": "Track",
     "fields": [
       {
+        "key": "eyebrow",
+        "label": "Eyebrow",
+        "type": "text",
+        "default": "Track shipment"
+      },
+      {
         "key": "title",
         "label": "Page title",
         "type": "text",
-        "default": "Track your parcel"
+        "default": "Where's my parcel?"
       },
       {
         "key": "description",
@@ -242,28 +362,34 @@
     "label": "Contact",
     "fields": [
       {
+        "key": "eyebrow",
+        "label": "Eyebrow",
+        "type": "text",
+        "default": "Contact"
+      },
+      {
         "key": "title",
         "label": "Page title",
         "type": "text",
-        "default": "Contact Packrs Courier"
+        "default": "Talk to a human."
       },
       {
         "key": "description",
         "label": "Description",
         "type": "text",
-        "default": "We answer calls and messages seven days a week. For an urgent pickup, calling is fastest."
+        "default": "We answer calls and messages seven days a week. For urgent pickups, calling is fastest."
       },
       {
         "key": "business_heading",
         "label": "Business CTA heading",
         "type": "text",
-        "default": "Sending many parcels?"
+        "default": "Have a business or bulk enquiry?"
       },
       {
         "key": "business_body",
         "label": "Business CTA body",
         "type": "text",
-        "default": "Online shops, bulk senders and regular clients: email us for a plan and prices that fit your volume."
+        "default": "E-commerce sellers, bulk senders, and recurring-delivery clients — email us for a tailored plan and volume-friendly pricing."
       }
     ]
   }

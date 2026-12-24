@@ -8,55 +8,59 @@
 return [
 
     'nav' => [
+        '/' => 'Home',
         '/services' => 'Services',
-        '/coverage' => 'Where we deliver',
+        '/coverage' => 'Coverage',
         '/rates' => 'Rates',
-        '/online-business-delivery' => 'Online shops',
+        '/rates/international' => 'International',
+        '/book' => 'Book Pickup',
         '/track' => 'Track',
+        '/about' => 'About',
         '/contact' => 'Contact',
     ],
 
-    'hours' => '8 AM to 8 PM, seven days a week',
-
-    // Inside the valley there is one price. The rate calculator reads the same numbers.
-    'valley' => ['base' => 100, 'kg' => 3, 'extra' => 50],
+    'description' => "Packrs Courier is Nepal's trusted same-day parcel delivery service across Kathmandu, Lalitpur, and Bhaktapur. Cash-on-delivery, e-commerce fulfillment, and door-to-door pickup.",
 
     'services' => [
         'same-day-delivery' => [
-            'name' => 'Same-day delivery',
-            'short' => 'Picked up and delivered inside Kathmandu Valley on the same day.',
-            'description' => 'We pick the parcel up from your door and deliver it in Kathmandu, Lalitpur or Bhaktapur on the same day. Most orders placed before 2 PM arrive by evening.',
+            'name' => 'Same-Day Delivery',
+            'short' => 'Pick up and deliver within the Kathmandu Valley the same day.',
+            'description' => 'Urgent parcels picked up from your door and delivered across Kathmandu, Lalitpur, or Bhaktapur on the same day — most orders placed before 2 PM arrive by evening.',
         ],
         'cash-on-delivery' => [
-            'name' => 'Cash on delivery (COD)',
-            'short' => 'Your customer pays at the door, and you get the money within 48 hours.',
-            'description' => 'We collect the payment from your customer when we hand over the parcel, and pay it to you within 48 hours of delivery. It is made for online shops that need their money back quickly.',
+            'name' => 'Cash on Delivery (COD)',
+            'short' => 'Collect cash from your customers at the doorstep.',
+            'description' => 'We collect payment on your behalf at the point of delivery and remit it to you on a fixed schedule — built for Nepali e-commerce sellers who need cash flow that actually flows.',
         ],
         'ecommerce-fulfillment' => [
-            'name' => 'Orders for online shops',
-            'short' => 'We pick up, pack and deliver the orders from your shop.',
-            'description' => 'From Daraz resellers to Instagram shops: we handle the pickup, the packing and the delivery of your orders, so you can spend your time on selling.',
+            'name' => 'E-commerce Fulfillment',
+            'short' => 'Pick, pack, and ship orders from your storefront.',
+            'description' => 'From Daraz resellers to Instagram boutiques — we handle order pickup, packing, and last-mile delivery so you can focus on sales instead of logistics.',
         ],
         'door-to-door-pickup' => [
-            'name' => 'Pickup from your door',
-            'short' => 'A rider comes to any address in the valley.',
-            'description' => 'Book a pickup online and our rider comes to your home, shop or office. There is no trip to a courier office and no waiting in line.',
+            'name' => 'Door-to-Door Pickup',
+            'short' => 'Schedule a pickup from any address in the valley.',
+            'description' => 'Book a pickup online and our rider arrives at your doorstep. No trip to a drop-off center, no waiting in line.',
         ],
         'intra-valley-transport' => [
-            'name' => 'Bulk and fragile parcels',
-            'short' => 'Larger loads, documents and fragile items moved inside the valley.',
-            'description' => 'Larger shipments, documents and fragile items, moved with care between any two points inside Kathmandu Valley.',
+            'name' => 'Intra-Valley Transport',
+            'short' => 'Bulk and fragile parcels moved safely within the valley.',
+            'description' => 'Larger shipments, documents, and fragile items transported between any two points inside the Kathmandu Valley with careful handling.',
         ],
     ],
 
     'included' => [
-        'Same-day delivery inside Kathmandu Valley',
-        'Pickup from any address in the valley',
-        'One clear price per parcel',
-        'COD money within 48 hours of delivery',
-        'Status updates by phone',
-        'Open seven days a week',
+        'Same-day delivery across Kathmandu Valley',
+        'Door-to-door pickup from any address',
+        'Trained riders with careful handling',
+        'Transparent, per-parcel pricing',
+        'Live status updates by phone',
+        'Seven days a week, including holidays',
     ],
+
+    // Shown on the home page and answered by /api/v1/stats.
+    'crew' => 50,
+    'districts' => 77,
 
     'areas' => [
         'Kathmandu' => ['Hadigaun', 'Thamel', 'New Road', 'Baneshwor', 'Koteshwor', 'Maharajgunj', 'Basundhara', 'Chabahil', 'Boudha', 'Kalanki', 'Kalimati', 'Sinamangal', 'Gongabu'],
