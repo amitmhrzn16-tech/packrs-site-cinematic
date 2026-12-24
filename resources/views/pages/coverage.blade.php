@@ -3,7 +3,7 @@
     @include('partials.head', ['title' => $page['title'], 'description' => $page['description'], 'path' => $page['path'], 'index' => $page['index'], 'ogImage' => $page['og_image'], 'seo' => $page['seo'], 'crumbs' => [['Home', '/'], ['Coverage', '/coverage']]])
 @endsection
 @section('main')
-@include('partials.top', ['eyebrow' => $t['eyebrow'], 'title' => $t['title'], 'text' => $t['description']])
+@include('partials.top', ['scene' => 'coverage', 'eyebrow' => $t['eyebrow'], 'title' => $t['title'], 'text' => $t['description']])
 <section class="band">
     <div class="wrap">
         <div class="head"><h2>Inside Kathmandu Valley</h2></div>

@@ -3,7 +3,7 @@
     @include('partials.head', ['title' => $page['title'], 'description' => $page['description'], 'path' => $page['path'], 'index' => $page['index'], 'ogImage' => $page['og_image'], 'seo' => $page['seo'], 'crumbs' => [['Home', '/'], ['Book a pickup', '/book']]])
 @endsection
 @section('main')
-@include('partials.top', ['eyebrow' => $t['eyebrow'], 'title' => $t['title'], 'text' => $t['description']])
+@include('partials.top', ['scene' => 'book', 'eyebrow' => $t['eyebrow'], 'title' => $t['title'], 'text' => $t['description']])
 <section class="band">
     <div class="wrap narrow">
         <p class="note ask-price"><span>Looking for a price estimate?</span> <a class="link" href="/rates">Open the rate calculator <span aria-hidden="true">→</span></a></p>

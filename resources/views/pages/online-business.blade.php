@@ -9,6 +9,7 @@
 @endsection
 @section('main')
 @include('partials.top', [
+    'scene' => 'online-business-delivery',
     'title' => 'Delivery service for online businesses in Nepal',
     'text' => 'You take the order. We pick it up from your home or shop in Kathmandu Valley, deliver it, and collect the payment from your customer.',
 ])

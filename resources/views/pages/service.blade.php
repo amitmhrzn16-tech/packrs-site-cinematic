@@ -4,7 +4,7 @@
     @include('partials.head', ['title' => $page['title'], 'description' => $page['description'], 'path' => $page['path'], 'index' => $page['index'], 'ogImage' => $page['og_image'], 'seo' => $page['seo'], 'crumbs' => $crumbs])
 @endsection
 @section('main')
-@include('partials.top', ['eyebrow' => 'Service', 'title' => $service['name'], 'text' => $service['description'], 'crumbs' => []])
+@include('partials.top', ['scene' => $slug, 'eyebrow' => 'Service', 'title' => $service['name'], 'text' => $service['description'], 'crumbs' => []])
 <section class="band">
     <div class="wrap split">
         <div class="head">

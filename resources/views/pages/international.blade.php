@@ -6,7 +6,7 @@
 @endsection
 @section('main')
 @php $terms = json_decode(file_get_contents(resource_path('content/international-terms.json')), true); @endphp
-@include('partials.top', ['eyebrow' => 'International Shipping · Express & Economy', 'title' => 'Know your rate before you ship', 'text' => "Pick your service level, destination, and weight — we'll tell you exactly what it costs. Express when it has to be there fast, Economy when the price matters more than the day."])
+@include('partials.top', ['scene' => 'rates-international', 'eyebrow' => 'International Shipping · Express & Economy', 'title' => 'Know your rate before you ship', 'text' => "Pick your service level, destination, and weight — we'll tell you exactly what it costs. Express when it has to be there fast, Economy when the price matters more than the day."])
 <section class="band">
     <div class="wrap">
         <div class="calc" id="intl">

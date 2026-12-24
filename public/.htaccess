@@ -29,7 +29,13 @@
     <If "%{REQUEST_URI} =~ m#^/build/assets/#">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </If>
-    <If "%{REQUEST_URI} =~ m#^/(fonts|ride)/#">
+    <If "%{REQUEST_URI} =~ m#^/(fonts|ride|scenes)/#">
         Header set Cache-Control "public, max-age=2592000"
     </If>
+</IfModule>
+
+# The 3D scenes are about a third smaller when they travel compressed.
+AddType model/gltf-binary .glb
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE model/gltf-binary
 </IfModule>

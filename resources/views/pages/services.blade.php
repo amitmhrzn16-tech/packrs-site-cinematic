@@ -3,7 +3,7 @@
     @include('partials.head', ['title' => $page['title'], 'description' => $page['description'], 'path' => $page['path'], 'index' => $page['index'], 'ogImage' => $page['og_image'], 'seo' => $page['seo'], 'crumbs' => [['Home', '/'], ['Services', '/services']]])
 @endsection
 @section('main')
-@include('partials.top', ['eyebrow' => $t['eyebrow'], 'title' => $t['title'], 'text' => $t['description']])
+@include('partials.top', ['scene' => 'services', 'eyebrow' => $t['eyebrow'], 'title' => $t['title'], 'text' => $t['description']])
 <section class="band">
     <ul class="wrap stack">
         @foreach (config('site.services') as $slug => $s)

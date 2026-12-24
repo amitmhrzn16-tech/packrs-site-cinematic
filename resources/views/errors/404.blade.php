@@ -4,7 +4,7 @@
     <meta name="robots" content="noindex">
 @endsection
 @section('main')
-@include('partials.top', ['title' => "This page doesn't exist", 'text' => 'The address may be old or mistyped. These are the pages people look for most.'])
+@include('partials.top', ['scene' => 'lost', 'title' => "This page doesn't exist", 'text' => 'The address may be old or mistyped. These are the pages people look for most.'])
 <section class="band"><div class="wrap"><p class="btns">
     <a class="btn" href="/rates">Check a rate</a>
     <a class="btn line" href="/track">Track a parcel</a>

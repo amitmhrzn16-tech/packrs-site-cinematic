@@ -122,6 +122,29 @@ class PublicPagesTest extends TestCase
         }
     }
 
+    public function test_every_page_has_its_own_scene_and_its_picture(): void
+    {
+        $scenes = [];
+        foreach ($this->paths() as $path) {
+            if ($path === '/') {
+                continue;
+            }
+            $this->assertSame(1, preg_match('~class="set" data-scene="([a-z-]+)"~', $this->get($path)->getContent(), $m), $path);
+            $this->assertFileExists(public_path("scenes/$m[1].glb"));
+            $this->assertFileExists(public_path("scenes/$m[1].webp"));
+            $scenes[$m[1]][] = $path;
+        }
+        foreach ($scenes as $scene => $paths) {
+            // City pages share three kinds of land, each with the city's own name on the sign.
+            if (! str_starts_with($scene, 'city-')) {
+                $this->assertCount(1, $paths, $scene);
+            }
+        }
+        foreach (['home-1', 'home-2', 'home-3', 'home-5', 'lost'] as $scene) {
+            $this->assertFileExists(public_path("scenes/$scene.glb"));
+        }
+    }
+
     public function test_international_extras_match_the_price_list_the_calculator_uses(): void
     {
         $html = html_entity_decode($this->get('/rates/international')->getContent(), ENT_QUOTES);

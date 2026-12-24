@@ -92,4 +92,10 @@ return [
         'surkhet' => [204, 264, true, 'start', 14, 8], 'dhangadhi' => [80, 251, true, 'start', -46, 32], 'mahendranagar' => [31, 215, false, 'start', 13, 5],
     ],
 
+
+    // Which land the picture on a city page shows. The rest lie on the plains.
+    'land' => [
+        'pokhara' => 'lake',
+        'hetauda' => 'hill', 'butwal' => 'hill', 'dang' => 'hill', 'dharan' => 'hill', 'surkhet' => 'hill',
+    ],
 ];

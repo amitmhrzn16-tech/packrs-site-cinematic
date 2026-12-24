@@ -4,18 +4,9 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const within = (n, a, b) => Math.min(b, Math.max(a, n));
 let tidy = [];
 
-/** Parts marked data-rise come up as they are reached. */
-function rise() {
-  const parts = [...document.querySelectorAll('[data-rise]')].filter((el) => el.getBoundingClientRect().top > innerHeight * 0.9);
-  const seen = new IntersectionObserver((list) => {
-    list.filter((e) => e.isIntersecting).forEach((e, i) => {
-      seen.unobserve(e.target);
-      e.target.style.setProperty('--wait', `${Math.min(i, 5) * 70}ms`);
-      e.target.classList.add('up');
-    });
-  }, { rootMargin: '0px 0px -8% 0px' });
-  for (const el of parts) { el.classList.add('low'); seen.observe(el); }
-  tidy.push(() => seen.disconnect());
+/** The rest of the movement comes from Motion, once the page itself is up. Each page has its own way in (feel.js). */
+function feel(signal) {
+  later(() => import('./feel.js').then(({ feelings }) => { if (!signal.aborted) tidy.push(feelings()); }).catch(() => {}));
 }
 
 /** Cards lean towards the pointer. Only with a mouse. */
@@ -32,53 +23,34 @@ function tilt(signal) {
   }
 }
 
-/** The parcel at the top of the inner pages: it turns as you scroll, and you can spin it. */
-function cube(signal) {
-  const box = document.querySelector('.cube');
-  if (!box) return;
-  const inner = box.firstElementChild;
-  let turn = -32;
-  let lean = -22;
-  let speed = 0;
-  let from = null;
-  let frame = 0;
-  const set = () => { inner.style.transform = `rotateX(${lean}deg) rotateY(${turn + scrollY * 0.35}deg)`; };
-  const coast = () => {
-    turn += speed;
-    speed *= 0.95;
-    set();
-    frame = Math.abs(speed) > 0.05 ? requestAnimationFrame(coast) : 0;
-  };
-  box.addEventListener('pointerdown', (e) => { from = { x: e.clientX, y: e.clientY }; box.setPointerCapture(e.pointerId); cancelAnimationFrame(frame); }, { signal });
-  box.addEventListener('pointermove', (e) => {
-    if (!from) return;
-    speed = (e.clientX - from.x) * 0.6;
-    turn += speed;
-    lean = within(lean - (e.clientY - from.y) * 0.4, -60, 20);
-    from = { x: e.clientX, y: e.clientY };
-    set();
-  }, { signal });
-  const drop = () => { if (from) { from = null; coast(); } };
-  box.addEventListener('pointerup', drop, { signal });
-  box.addEventListener('pointercancel', drop, { signal });
-  addEventListener('scroll', () => { if (scrollY < innerHeight) set(); }, { signal, passive: true });
-  set();
-  tidy.push(() => cancelAnimationFrame(frame));
+const saver = () => navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType || '');
+const can3d = () => { try { return Boolean(document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true })); } catch { return false; } };
+/** Words, font and picture go first; this waits for a quiet moment after them. */
+function later(fn) {
+  const soon = () => { if ('requestIdleCallback' in window) requestIdleCallback(fn, { timeout: 1500 }); else setTimeout(fn, 300); };
+  if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { once: true });
 }
 
-/** The rider on the road at the top of the inner pages rolls on as you scroll. */
-function lane(signal) {
-  const rider = document.querySelector('.lane .rider');
-  if (!rider) return;
-  const wheels = rider.querySelectorAll('.wheel');
-  rider.addEventListener('animationend', (e) => { if (e.target === rider) rider.classList.add('there'); }, { signal });
-  addEventListener('scroll', () => {
-    if (scrollY > innerHeight || !rider.classList.contains('there')) return;
-    const room = Math.max(0, rider.parentElement.clientWidth - 330);
-    const x = Math.min(room, scrollY * 1.1);
-    rider.style.transform = `translateX(${x}px)`;
-    for (const w of wheels) w.style.transform = `rotate(${x * 3.6}deg)`;
-  }, { signal, passive: true });
+/** The 3D scene at the top of an inner page. The picture stays where 3D can't run or isn't wanted. */
+function scene(signal) {
+  const box = document.querySelector('.set');
+  if (!box || calm.matches || saver() || !can3d()) return;
+  const top = box.closest('.page-top');
+  const pause = top.querySelector('.pause');
+  let play = null;
+  const drop = () => { play?.stop(); play = null; pause.hidden = true; };
+  tidy.push(drop);
+  pause.addEventListener('click', () => {
+    const still = pause.getAttribute('aria-pressed') !== 'true';
+    pause.setAttribute('aria-pressed', still);
+    play?.hold(still);
+  }, { signal });
+  later(() => import('./scene/stage.js').then(({ startScene }) => (signal.aborted ? null : startScene(top, box, drop))).then((p) => {
+    if (!p) return;
+    if (signal.aborted) { p.stop(); return; }
+    play = p;
+    pause.hidden = false;
+  }).catch(() => {}));
 }
 
 /** The front page: words, clock and counters follow the scroll, and the 3D ride loads behind them. */
@@ -90,10 +62,8 @@ function ride(signal) {
   const rail = [...root.querySelectorAll('.rail a')];
   const bar = root.querySelector('.rail u');
   const clock = document.getElementById('ride-clock');
-  const saver = navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType || '');
   // The page itself asks this first, so the scenes have their final height before the first look (pages/home).
-  const can3d = () => { try { return Boolean(document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true })); } catch { return false; } };
-  const on = !root.dataset.still && !calm.matches && !saver && (root.classList.contains('on') || can3d());
+  const on = !root.dataset.still && !calm.matches && !saver() && (root.classList.contains('on') || can3d());
   root.classList.toggle('on', on);
   // On a very short screen the words need the whole height. There the scenes stay pictures.
   const fits = () => says.every((s) => s.lastElementChild.offsetTop + s.lastElementChild.offsetHeight < innerHeight - (innerWidth > 760 ? 66 : 128));
@@ -149,13 +119,12 @@ function ride(signal) {
     stop?.hold(still);
   }, { signal });
   // Words, font and first picture go first. The 3D comes when the phone has a moment.
-  const load = () => import('./ride/ride.js').then(({ startRide }) => {
+  const load = () => import('./ride.js').then(({ startRide }) => {
     if (gone) return;
     stop = startRide(root, where, flat);
     stop.hold(pause.getAttribute('aria-pressed') === 'true');
   }).catch(flat);
-  const soon = () => { if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1500 }); else setTimeout(load, 300); };
-  if (document.readyState === 'complete') soon(); else addEventListener('load', soon, { signal, once: true });
+  later(load);
 }
 
 let ending;
@@ -166,8 +135,7 @@ export function motion() {
   ending = new AbortController();
   ride(ending.signal);
   if (calm.matches) return;
-  rise();
+  scene(ending.signal);
   tilt(ending.signal);
-  cube(ending.signal);
-  lane(ending.signal);
+  if (!saver()) feel(ending.signal);
 }

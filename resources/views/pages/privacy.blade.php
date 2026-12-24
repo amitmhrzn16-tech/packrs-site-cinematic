@@ -19,7 +19,7 @@
 @endphp
 @section('main')
     {{-- Text as published on packrscourier.com.np, effective July 15, 2024. --}}
-    @include('partials.top', ['title' => 'Privacy Policy'])
+    @include('partials.top', ['scene' => 'privacy-policy', 'title' => 'Privacy Policy'])
     <section class="band"><div class="wrap"><div class="prose">
         <p>Effective date: July 15, 2024</p>
         <h2>Introduction</h2>

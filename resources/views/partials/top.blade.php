@@ -1,5 +1,6 @@
-{{-- The yellow opening of an inner page. $title; optional $eyebrow, $text, $crumbs --}}
-<div class="page-top">
+{{-- The opening of an inner page, with that page's own 3D scene. $title, $scene; optional $eyebrow, $text, $crumbs, $word.
+     The picture is drawn in Blender from the same scene, so the page is complete without the 3D (resources/js/scene). --}}
+<div class="page-top" data-scene="{{ $scene }}">
     <div class="wrap">
         <div class="words">
             @if (! empty($crumbs))
@@ -13,7 +14,9 @@
             <h1>{{ $title }}</h1>
             @if (! empty($text))<p class="lead">{{ $text }}</p>@endif
         </div>
-        <div class="cube" aria-hidden="true"><div><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="set" data-scene="{{ $scene }}" @if (! empty($word)) data-word="{{ $word }}" @endif aria-hidden="true">
+            <img src="/scenes/{{ $scene }}.webp" alt="" width="1100" height="880" draggable="false" fetchpriority="high">
+        </div>
     </div>
-    <div class="lane" aria-hidden="true">@include('partials.rider')</div>
+    <button class="pause" type="button" aria-pressed="false" aria-label="Pause the moving picture" hidden></button>
 </div>

@@ -9,6 +9,7 @@
 @endsection
 @section('main')
 @include('partials.top', [
+    'scene' => 'delivery',
     'title' => 'Courier service from Kathmandu to the rest of Nepal',
     'text' => "Packrs sends parcels from Kathmandu to $count destinations. Your customer can collect the parcel at the branch, or we deliver it to their home for Rs 50 more.",
 ])

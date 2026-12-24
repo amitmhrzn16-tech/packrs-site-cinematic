@@ -63,7 +63,12 @@ Public JSON routes live under `/api/v1` (see `routes/api.php`). CORS uses `APP_U
 
 ## The Happiness Journey — 5 scroll zones
 
-The front page (`resources/views/pages/home.blade.php`) has five scenes. Each is a picture in `public/ride` first; `resources/js/motion.js` then loads the 3D ride in `resources/js/ride` where the phone can draw it. The pictures are drawn from the same model, so draw them again when `world.js` changes.
+Every page has its own 3D scene. Each is a picture first (`public/scenes/*.webp`, and `public/ride` for the front page's five). `resources/js/motion.js` then loads the scene file (`public/scenes/*.glb`) where the phone can draw it, and not for people who asked for less movement or less data.
+
+- `resources/js/scene/acts.js`: what happens in each scene, one act a page, moved with Motion (`motion` on npm).
+- `resources/js/scene/set.js`: one scene and its camera. `stage.js` puts it at the top of an inner page, `../ride.js` puts five on the front page.
+- `resources/js/feel.js`: how the words and cards of each page come in.
+- `tools/scenes`: the Blender scripts that make the `.glb` and `.webp` files. See its README before you change a scene.
 
 The words come from `resources/content/site-text.json`, and an admin can change them in Pages & Modules. `resources/js/lib/contentSchema.js` gives the admin the same list.
 
