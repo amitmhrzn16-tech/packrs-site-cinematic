@@ -12,4 +12,4 @@ It writes `public/scenes/<scene>.glb` (shapes with the light already painted in)
 - `services.py`: the services page and the five services. `places.py`: maps, roads, cities, prices, booking. `pages.py`: tracking, about, contact, shops, Nepali, privacy, not found. `home.py`: the front page.
 - `art/`: outlines of countries and Nepal (Natural Earth, public domain), the font for signs (Anek, OFL), and drawings of our own.
 
-Two rules keep phones happy: under 50,000 triangles and under 1.4 MB a scene. A scene's groups (`van`, `p0`, `flapN` …) are the names `acts.js` moves, so change them in both places.
+Two rules keep phones happy: under 50,000 triangles and under 1.5 MB a scene. A scene's groups (`van`, `p0`, `flapN` …) are the names `acts.js` moves, so change them in both places.
