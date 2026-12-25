@@ -80,7 +80,8 @@ function stop() {
 /** Rips the strip off at the slot. It flies away the way it was pulled. */
 function tear(vx, vy) {
   if (!strip.length) return;
-  [vx, vy] = [vx, vy].map((v) => Math.max(-1100, Math.min(1100, v))); // a quick flick still shows the paper flying
+  const most = Math.min(1100, innerHeight);
+  [vx, vy] = [vx, vy].map((v) => Math.max(-most, Math.min(most, v))); // a quick flick still shows the paper flying
   feed?.stop();
   feed = null;
   const old = part('.strip');
@@ -97,7 +98,7 @@ function tear(vx, vy) {
   if (calm.matches) old.remove();
   else {
     old.animate([{ transform: at, opacity: 1 }, { transform: `translate(${vx * 0.55}px, ${vy * 0.55 - 120}px) rotate(${vx * 0.03 + (vx >= 0 ? 14 : -14)}deg)`, opacity: 0 }],
-      { duration: 850, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' }).finished.finally(() => old.remove());
+      { duration: 900, easing: 'cubic-bezier(.3,.4,.5,1)', fill: 'forwards' }).finished.finally(() => old.remove());
   }
   state();
 }
