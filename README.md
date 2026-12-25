@@ -1,6 +1,6 @@
 # Packrs Courier 3.0 — Interactive 3D Ecosystem
 
-Cinematic logistics landing page for **Packrs Courier** (Hadigaun, KTM). **Laravel 13** serves the **React + React Three Fiber** app and the JSON API from a single project root.
+Website of **Packrs Courier** (Hadigaun, KTM). **Laravel 13** serves the public pages as plain HTML (Blade), the React admin and the JSON API from a single project root.
 
 ## Quick start
 
@@ -63,7 +63,15 @@ Public JSON routes live under `/api/v1` (see `routes/api.php`). CORS uses `APP_U
 
 ## The Happiness Journey — 5 scroll zones
 
-`resources/js/scene/Scene.jsx` drives a single `ScrollControls` canvas. See the original product notes in `ARCHITECTURE.md` for zone breakdowns and performance notes.
+Every page has its own 3D scene. Each is a picture first (`public/scenes/*.webp`, and `public/ride` for the front page's five). `resources/js/motion.js` then loads the scene file (`public/scenes/*.bin`) where the phone can draw it, and not for people who asked for less movement or less data.
+
+- `resources/js/scene/acts.js`: what happens in each scene, one act a page, moved with Motion (`motion` on npm).
+- `resources/js/scene/set.js`: one scene and its camera. `stage.js` puts it at the top of an inner page, `../ride.js` puts five on the front page.
+- `resources/js/scene/pace.js`: watches how fast the phone draws, and draws softer or stops in time. `../handover.js` fades the front page's pictures into each other.
+- `resources/js/feel.js`: how the words and cards of each page come in.
+- `tools/scenes`: the Blender scripts that make the scene files. See its README before you change a scene.
+
+The words come from `resources/content/site-text.json`, and an admin can change them in Pages & Modules. `resources/js/lib/contentSchema.js` gives the admin the same list.
 
 ## Client login
 

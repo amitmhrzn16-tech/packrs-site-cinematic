@@ -4,31 +4,56 @@ namespace App\Http\Controllers;
 
 use App\Support\PageMeta;
 use App\Support\RateCard;
+use App\Support\SiteText;
 use Illuminate\Http\Response;
 
 /**
- * Pages meant to be found in search. These are plain HTML, so Google and a
- * slow phone both get the whole page at once. app() serves the React pages.
+ * The public website. Every page is plain HTML, so Google and a slow phone both
+ * get the whole page at once. Only the admin is a React app.
  */
 class SearchPageController extends Controller
 {
-    public function __construct(private PageMeta $pages, private RateCard $rates) {}
+    /** The pages in resources/content/pages.json that have a view of their own. */
+    private const VIEWS = [
+        '/' => 'home',
+        '/services' => 'services',
+        '/coverage' => 'coverage',
+        '/rates' => 'rates',
+        '/rates/international' => 'international',
+        '/book' => 'book',
+        '/track' => 'track',
+        '/about' => 'about',
+        '/contact' => 'contact',
+    ];
 
-    /** The React app, with the page's title, description and text already in it. */
+    public function __construct(private PageMeta $pages, private RateCard $rates, private SiteText $text) {}
+
     public function app(string $any = ''): Response
     {
         $path = '/'.trim($any, '/');
 
         if ($path === '/admin' || str_starts_with($path, '/admin/')) {
-            return response()->view('app', ['page' => null]);
+            return response()->view('app');
         }
 
         $page = $this->pages->find($path);
         abort_unless($page, 404);
 
-        return response()->view('app', [
+        if (str_starts_with($path, '/services/')) {
+            $slug = basename($path);
+
+            return response()->view('pages.service', [
+                'page' => $page,
+                'slug' => $slug,
+                'service' => config("site.services.$slug"),
+            ]);
+        }
+
+        return response()->view('pages.'.self::VIEWS[$path], [
             'page' => $page,
-            'cities' => $path === '/rates' ? $this->rates->cities() : collect(),
+            't' => $this->text->for($page['slug']),
+            'cities' => $this->rates->cities(),
+            'count' => $this->rates->destinationCount(),
         ]);
     }
 

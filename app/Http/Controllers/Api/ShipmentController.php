@@ -12,10 +12,10 @@ class ShipmentController extends Controller
     public function stats(RateCard $rates): JsonResponse
     {
         return response()->json([
-            'staff_current' => 50,
+            'staff_current' => config('site.crew'),
             'staff_target' => 1000,
             'locations' => $rates->destinationCount(),
-            'districts' => 77,
+            'districts' => config('site.districts'),
             'sla_hours_min' => 4,
             'sla_hours_max' => 6,
             'narrative' => 'Carrying Happiness',

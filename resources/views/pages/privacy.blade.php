@@ -19,8 +19,8 @@
 @endphp
 @section('main')
     {{-- Text as published on packrscourier.com.np, effective July 15, 2024. --}}
-    <h1 class="font-display text-4xl font-bold">Privacy Policy</h1>
-    <div class="mt-6 space-y-4 leading-relaxed text-white/70 [&_h2]:pt-6 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-white [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+    @include('partials.top', ['scene' => 'privacy-policy', 'title' => 'Privacy Policy'])
+    <section class="band"><div class="wrap"><div class="prose">
         <p>Effective date: July 15, 2024</p>
         <h2>Introduction</h2>
         <p>Welcome to Packrs Courier (“we,” “our,” “us”). We are committed to protecting your privacy and ensuring that your personal information is handled safely and responsibly. This Privacy Policy outlines the types of personal information we collect, how we use and protect it, and your rights regarding your personal information.</p>
@@ -40,5 +40,5 @@
         <p>Packrs Courier<br>Hadigaun, Kathmandu Valley, Kathmandu, Nepal<br><a href="mailto:{{ config('seo.email') }}">{{ config('seo.email') }}</a><br><a href="tel:{{ config('seo.phone') }}">{{ config('seo.phone_display') }}</a></p>
         <h2>Changes to This Privacy Policy</h2>
         <p>We may update this Privacy Policy from time to time to reflect changes in our practices or applicable laws. We will notify you of any material changes by posting the updated Privacy Policy on our website and updating the effective date at the top of this page.</p>
-    </div>
+    </div></div></section>
 @endsection

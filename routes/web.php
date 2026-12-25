@@ -11,5 +11,5 @@ Route::get('/online-business-delivery', [SearchPageController::class, 'onlineBus
 Route::view('/privacy-policy', 'pages.privacy');
 Route::get('/ne', [SearchPageController::class, 'nepali']);
 
-// Everything else is the React app, or a real "not found".
+// The other public pages, the React admin under /admin, or a real "not found".
 Route::get('/{any?}', [SearchPageController::class, 'app'])->where('any', '.*');
