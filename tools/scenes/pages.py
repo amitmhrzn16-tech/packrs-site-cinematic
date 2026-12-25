@@ -46,10 +46,41 @@ def bubble(n, at, w, h, color, marks):
     x, y, z = at; group(n, (x, y, z)); m = mat('bub' + color, color, .5, emit=.12); o = [(x + a, z + h * .75 + b) for a, b in rrect(w, h, min(w, h) * .32)]
     P = [(a, y - .07, b) for a, b in o] + [(a, y + .07, b) for a, b in o]; k = len(o); mesh(P, [tuple(range(k)), tuple(range(2 * k - 1, k - 1, -1))] + [(i, k + i, k + (i + 1) % k, (i + 1) % k) for i in range(k)], m, n)
     mesh([(x - .2, y - .06, z + h * .3), (x + .14, y - .06, z + h * .3), (x, y - .06, z), (x - .2, y + .06, z + h * .3), (x + .14, y + .06, z + h * .3), (x, y + .06, z)], [(0, 1, 2), (5, 4, 3), (0, 2, 5, 3), (2, 1, 4, 5)], m, n); marks(x, y - .09, z + h * .75, n)
+def support(o, turn):
+    """The Packrs support desk: a small booth with the board over it, and one of the team in the Packrs jacket with a headset on."""
+    ca, sa = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    def at(x, y, z): return (o[0] + x * ca - y * sa, o[1] + x * sa + y * ca, z)
+    navy = mat('navy', '#0f2347', .55); sun = mat('sun', '#ffd21a', .5); teal = mat('teal', '#19bdaf', .5); white = mat('white', '#ffffff', .4); wall = mat('wall', '#e9f6f4', .8); ink = mat('ink', '#0b1b38', .4)
+    def b(size, p, m, bevel=.02, cut=.7, rot=(0, 0, 0)): return box(size, at(*p), m, rot=(rot[0], rot[1], rot[2] + turn), bevel=bevel, cut=cut)
+    b((4.3, 2.5, .12), (0, 0, .06), navy); b((4, .1, 2.9), (0, 1.1, 1.57), wall, 0, .5)
+    for x in (-1.98, 1.98): b((.1, 1.1, 2.9), (x, .6, 1.57), teal, .02, .5); b((.12, .12, 2.9), (x, -1.02, 1.57), navy, .02)
+    b((4.5, 2.7, .16), (0, 0, 3.09), sun, .04, .6); b((4.5, .16, 1.04), (0, -1.28, 3.52), navy, .03, .6)
+    sign(4.36, .988, at(0, -1.372, 3.52), 'art/support.png', rot=(90, 0, turn), name='support', rough=.5)
+    b((3.7, .74, .98), (0, -.62, .61), white, .03, .45); b((3.9, .9, .08), (0, -.62, 1.14), teal, .03, .6)
+    for i in range(6): b((.3, .03, .74), (-1.5 + i * .6, -1.0, .62), sun if i % 2 == 0 else navy, .01)
+    for z in (1.75, 2.35):   # parcels waiting on the shelves
+        b((3.5, .34, .06), (0, .88, z), navy, .01)
+    R = random.Random(3)
+    for z in (1.78, 2.38):
+        x = -1.55
+        while x < 1.5:
+            w = R.uniform(.26, .46)
+            if not (z < 2 and abs(x + w / 2 - .35) < .5): h = R.uniform(.2, .36); b((w, .28, h), (x + w / 2, .86, z + h / 2), mat('pk%d' % R.randrange(3), '#c79a64', .8) if R.random() < .45 else R.choice((sun, teal)), .01)
+            x += w + R.uniform(.06, .3)
+    b((.74, .05, .46), (-.95, -.5, 1.56), ink, .02); b((.08, .06, .2), (-.95, -.46, 1.28), ink, 0); b((.34, .22, .03), (-.95, -.46, 1.19), ink, .01)   # the screen, seen from behind
+    b((.16, .012, .16), (-.95, -.53, 1.57), sun, 0)
+    b((.46, .32, .3), (1.25, -.62, 1.33), sun, .015); b((.08, .325, .305), (1.25, -.62, 1.33), white, 0)
+    cyl(.1, .05, at(.62, -.8, 1.2), ink, n=18); ball(.085, at(.62, -.8, 1.22), mat('bell', '#ffcf3a', .25, .5), n=16, size=(1, 1, .8))
+    lamp(at(-.9, -.35, 2.75), '#fff3d8', 42, .3); lamp(at(.9, -.35, 2.75), '#fff3d8', 42, .3)
+    P = use('st_rider', at(.25, .1, .1), turn, 1.24, tris=5200, action='idle', frame=14, drop=('helmet', 'bag', 'print'))
+    V = [m.co for p in P for m in p.data.vertices]; top = max(v.z for v in V); H = [v for v in V if v.z > top - .24]; cx, cy = (sum((max, min)[i](v[k] for v in H) for i in (0, 1)) / 2 for k in (0, 1)); r = (max(v.x for v in H) - min(v.x for v in H)) / 2 + .012; z = top - .15
+    tube([(cx + (r + .01) * math.cos(t) * ca, cy + (r + .01) * math.cos(t) * sa, z + (.165) * math.sin(t)) for t in [math.pi * k / 10 for k in range(11)]], .016, ink, n=8)
+    for s in (1, -1): cyl(.055, .05, (cx + s * r * ca, cy + s * r * sa, z), ink, rot=(0, 90, turn), n=16)
+    tube([(cx - r * ca, cy - r * sa, z - .03), (cx - r * .85 * ca + .07 * sa, cy - r * .85 * sa - .09 * ca, z - .085), (cx - .04 * ca + .13 * sa, cy - .04 * sa - .15 * ca, z - .1)], .01, ink, n=6)
 def contact():
     start('contact', sky='#d2f1ee', azim=-46)
     ground(24, '#c4e3d2', fade=(.5, .98), px=768)
-    use('chiya_stall', (1.5, 1.6, 0), -8, 1.35, tris=None, cut=1); use('st_person_2', (1.9, 2.25, .0), -8, 1.24, tris=3800, action='idle', frame=5)
+    support((1.5, 1.6), -8)
     use('st_person_3', (-2.1, -.3, 0), 62, 1.24, tris=5000, action='idle', frame=20); use('st_person_5', (-3.7, .9, 0), 74, 1.24, tris=4600, action='idle', frame=30)
     g = group('phone', (3.75, -1.15, .92)); red = mat('red', '#e5383b', .3); ink = mat('ink', '#0b1b38', .4); cyl(.62, .86, (3.75, -1.15, .43), mat('stool', '#8a5a3a', .8), n=20, r2=.55, bevel=.03); x, y, z = 3.75, -1.15, .9
     prof = [(x + a, z + b) for a, b in ((-.55, 0), (.55, 0), (.5, .16), (.3, .48), (-.3, .48), (-.5, .16))]; P = [(a, y - .4 + (.12 if b > z + .3 else 0), b) for a, b in prof] + [(a, y + .4, b) for a, b in prof]; mesh(P, [(0, 1, 2, 3, 4, 5), (11, 10, 9, 8, 7, 6)] + [(i, 6 + i, 6 + (i + 1) % 6, (i + 1) % 6) for i in range(6)], red, g)
@@ -62,7 +93,7 @@ def contact():
     def lines(x, y, z, n):
         for i, w in enumerate((.95, .7)): box((w, .03, .1), (x - (.95 - w) / 2, y, z + .13 - i * .25), mat('ink', '#0b1b38', .5), n)
     def tick(x, y, z, n): box((.1, .03, .34), (x - .13, y, z - .05), mat('white', '#ffffff', .4), n, (0, -45, 0)); box((.1, .03, .62), (x + .1, y, z + .05), mat('white', '#ffffff', .4), n, (0, 40, 0))
-    bubble('b0', (-2.1, -.3, 2.35), 1.45, .85, '#12a99b', dots); bubble('b1', (1.2, .3, 3.9), 1.6, .95, '#ffffff', lines); bubble('b2', (3.75, -1.1, 2.1), 1.1, .95, '#ffb703', tick)
+    bubble('b0', (-2.1, -.3, 2.35), 1.45, .85, '#12a99b', dots); bubble('b1', (1.2, .3, 4.1), 1.6, .95, '#ffffff', lines); bubble('b2', (3.75, -1.1, 2.1), 1.1, .95, '#ffb703', tick)
     parcel((-.35, -1.5, 0), .75, turn=22, kind=1); parcel((-.3, -1.45, .62), .55, turn=-10, kind=2)
     for x, y, s in ((5.4, 3, 1.9), (-5.6, 3.2, 2.1), (-3.4, 4.4, 1.6)): tree((x, y, 0), s)
     camera((-2.4, -14.4, 4.3), (.75, .3, 1.95), 29); finish(hide=('b0', 'b1', 'b2'))
