@@ -14,9 +14,9 @@ use RuntimeException;
  */
 class ParcelTracker
 {
-    private const FIELDS = ['shop', 'step', 'since', 'booked_on', 'why', 'until'];
+    private const FIELDS = ['shop', 'step', 'status', 'partner', 'since', 'booked_on', 'why', 'until'];
 
-    private const STEP_FIELDS = ['step', 'at', 'why', 'until'];
+    private const STEP_FIELDS = ['step', 'status', 'at', 'why', 'until'];
 
     /** "+977 98-1234 5678" and "९८१२३४५६७८" are the same number. Null when it can't be a mobile. */
     public static function phone(?string $typed): ?string

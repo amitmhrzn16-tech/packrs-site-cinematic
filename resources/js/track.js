@@ -1,7 +1,7 @@
 // Tracking by mobile number on /track.
 const $ = (id) => document.getElementById(id);
 
-// What each step is called, and why a parcel at it isn't delivered yet.
+// Each status shows in the DMS's own words. These are for a step that has none, and say why a parcel at it isn't delivered yet.
 const STEPS = {
   booked: ['Booked', 'The shop has booked it, and we haven’t picked it up yet.'],
   picked_up: ['Picked up', 'We have picked it up, and it still has to be sorted.'],
@@ -30,6 +30,14 @@ const WHY = {
   by_shop: 'The shop cancelled it.',
   by_customer: 'The customer cancelled it.',
 };
+// What the courier we pass far parcels to knows, while our own status stays In Transit.
+const PARTNER = {
+  on_the_way: 'Our partner courier is bringing it to your area.',
+  at_branch: 'Our partner courier has it at the branch near you.',
+  out: 'Our partner courier has it out for delivery. Please keep your phone on.',
+  returning: 'Our partner courier is sending it back to the shop.',
+  delivered: 'Our partner courier says it has been delivered.',
+};
 const CALL = ['no_answer', 'postponed', 'address_change', 'cancelled'];
 const OVER = ['delivered', 'cancelled', 'returning'];
 
@@ -50,6 +58,8 @@ function add(parent, tag, text, cls) {
   return el;
 }
 
+const called = ({ status, step }) => status || (STEPS[step] || STEPS.with_us)[0];
+
 /** The reason in our words, and the new day when there is one. */
 const reason = ({ why, until }) => [WHY[why], until && `Moved to ${day(until)}.`].filter(Boolean).join(' ');
 
@@ -57,7 +67,7 @@ function journey(li, steps) {
   const way = add(li, 'ol', '', 'way');
   for (const s of steps) {
     const at = add(way, 'li');
-    add(at, 'strong', (STEPS[s.step] || STEPS.with_us)[0]);
+    add(at, 'strong', called(s));
     if (s.at) add(at, 'time', moment(s.at));
     const note = reason(s);
     if (note) add(at, 'span', note);
@@ -68,15 +78,17 @@ function show(answer, { parcels, read_at: readAt }) {
   if (!parcels.length) return answer.append($('track-none').content.cloneNode(true));
   const list = add(answer, 'ul', '', 'parcels');
   for (const p of parcels) {
-    const [title, more] = STEPS[p.step] || STEPS.with_us;
+    const title = called(p);
+    const now = p.partner || p.step;
+    const more = PARTNER[p.partner] ?? (STEPS[p.step] || STEPS.with_us)[1];
     const li = add(list, 'li');
-    li.dataset.step = p.step;
+    li.dataset.step = now;
     add(li, 'b', p.since ? `${title}, ${day(p.since)}` : title);
     add(li, 'span', [`From ${p.shop}`, p.booked_on && `booked ${day(p.booked_on)}`].filter(Boolean).join(', '), 'from');
     const text = p.until && !p.why ? `The delivery was moved to ${day(p.until)}.` : reason(p) || more;
     if (text) {
       const line = add(li, 'p', '', 'why');
-      if (!OVER.includes(p.step)) add(line, 'strong', 'Why it isn’t delivered yet: ');
+      if (!OVER.includes(now)) add(line, 'strong', 'Why it isn’t delivered yet: ');
       line.append(text);
     }
     if (CALL.includes(p.step)) li.append($('track-call').content.cloneNode(true));
