@@ -94,7 +94,7 @@ export const MAX_WEIGHT_KG = 30;
 
 // Surcharges, quoted at the same margin as the rates above.
 export const SURCHARGES = {
-  customsPerBoxAbove10kg: 900,
+  customsPerBoxAbove10kg: 1500,
   badAddressPerShipment: 3000,
   remoteArea: 3840,
   overweightAbove70kg: 18000,

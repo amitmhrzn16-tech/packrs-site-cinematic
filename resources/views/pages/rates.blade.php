@@ -40,6 +40,7 @@
                         <div><dt>Extra charge</dt><dd id="rates-extra">Rs 0</dd></div>
                     </dl>
                     <p id="rates-how" hidden></p>
+                    <p><button class="btn" id="rates-print" type="button" disabled>Print this estimate</button></p>
                 </div>
                 <p id="rates-ask" hidden>Pick a destination above to see the rate. Don't see your area? Call us — coverage is constantly expanding.</p>
             </div>

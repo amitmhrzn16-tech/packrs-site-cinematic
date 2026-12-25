@@ -42,6 +42,7 @@
                     <p id="intl-how"></p>
                 </div>
                 <dl id="intl-facts"></dl>
+                <p><button class="btn" id="intl-print" type="button" disabled>Print this estimate</button></p>
             </div>
         </div>
     </div>
