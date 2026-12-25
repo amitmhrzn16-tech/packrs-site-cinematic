@@ -63,12 +63,13 @@ const called = ({ status, step }) => status || (STEPS[step] || STEPS.with_us)[0]
 /** "ILAM BAZAR", as Nepal Can Move writes it, as "Ilam Bazar". */
 const place = (name) => name.toLowerCase().replace(/(^|[\s(-])\p{L}/gu, (c) => c.toUpperCase());
 
-/** Outside the valley Nepal Can Move carries it: its own number for the parcel, and the branch to call. */
+/** Outside the valley Nepal Can Move carries it: its own number for the parcel, its status there, and the branch to call. */
 function ncm(li, p) {
   if (!p.ncm_id) return;
   const box = add(li, 'dl', '', 'ncm');
   const row = (name, value) => { const r = add(box, 'div'); add(r, 'dt', name); return add(r, 'dd', value); };
   row('NCM parcel ID', p.ncm_id);
+  if (p.ncm_status) row('NCM status', p.ncm_on ? `${p.ncm_status}, ${day(p.ncm_on)}` : p.ncm_status);
   if (!p.ncm_branch) return;
   const at = row('NCM branch', place(p.ncm_branch));
   if (!p.ncm_phone) return;

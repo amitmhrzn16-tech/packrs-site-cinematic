@@ -15,7 +15,7 @@ use RuntimeException;
  */
 class ParcelTracker
 {
-    private const FIELDS = ['shop', 'step', 'status', 'partner', 'since', 'booked_on', 'why', 'until', 'ncm_id', 'ncm_branch'];
+    private const FIELDS = ['shop', 'step', 'status', 'partner', 'since', 'booked_on', 'why', 'until', 'ncm_id', 'ncm_branch', 'ncm_status', 'ncm_on'];
 
     private const STEP_FIELDS = ['step', 'status', 'at', 'why', 'until'];
 
