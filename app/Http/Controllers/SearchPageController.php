@@ -59,7 +59,8 @@ class SearchPageController extends Controller
             't' => $this->text->for($page['slug']),
             'cities' => $this->rates->cities(),
             'count' => $this->rates->destinationCount(),
-            'byPhone' => $path === '/track' && TrackingSetting::current()->ready(),
+            // An extra: the page has to open even when this can't be read.
+            'byPhone' => $path === '/track' && rescue(fn () => TrackingSetting::current()->ready(), false),
         ]);
     }
 

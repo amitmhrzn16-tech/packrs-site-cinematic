@@ -8,6 +8,7 @@ use App\Services\ParcelTracker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -33,6 +34,10 @@ class PhoneTrackingTest extends TestCase
     {
         $this->get('/track')->assertOk()->assertDontSee('id="track"', false)->assertSee('Open parcel tracking');
         $this->postJson('/api/v1/track/phone', ['phone' => '9812345678'])->assertNotFound();
+
+        Schema::rename('tracking_settings', 'away');
+        $this->get('/track')->assertOk()->assertDontSee('id="track"', false);
+        Schema::rename('away', 'tracking_settings');
 
         $this->switchOn();
         $this->get('/track')->assertOk()->assertSee('id="track"', false)->assertSee('Open parcel tracking')
