@@ -1,25 +1,41 @@
-// The 3D scene at the top of an inner page. The picture made in Blender shows first; this takes over in the
+// The 3D scene at the top of an inner page. A picture of the scene's first moment shows first; this takes over in the
 // same place, plays the page's own act, and hands back to the picture on a phone that struggles.
 import { LinearSRGBColorSpace, WebGLRenderer } from 'three';
+import { pacer, warmUp } from './pace.js';
 import { createSet } from './set.js';
 
+const FADE = 420; // the picture's fade in site.css, and a little more
 const within = (n, a, b) => Math.min(b, Math.max(a, n));
 
 /** A renderer that leaves the baked colours as they are. */
-export function paper(canvas, more) {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', ...more });
+export function paper(canvas) {
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = LinearSRGBColorSpace;
+  renderer.debug.checkShaderErrors = false; // asking makes the phone wait
+  renderer.setClearColor(0, 0);
   return renderer;
 }
 
-export async function startScene(top, box, onFail) {
+export async function startScene(top, box, onFail, signal) {
   const name = box.dataset.scene;
-  const set = await createSet(name, name.startsWith('city-') ? 'city' : name, { top, word: box.dataset.word ?? '' });
+  const set = await createSet(name, name.startsWith('city-') ? 'city' : name, { top, word: box.dataset.word ?? '', version: box.dataset.v, signal });
+  const left = () => signal.aborted || !top.isConnected;
+  if (left()) { set.stop(); return null; }
+  set.hold(true); // the act waits until the picture has made room
   const canvas = document.createElement('canvas');
-  const renderer = paper(canvas, { alpha: true });
-  renderer.setClearColor(0, 0);
+  let renderer;
+  try {
+    renderer = paper(canvas);
+    await warmUp(renderer, set, left);
+    if (renderer.getContext().isContextLost()) throw new Error('context lost');
+  } catch (e) {
+    set.stop();
+    renderer?.dispose();
+    throw e;
+  }
+  if (left()) { set.stop(); renderer.dispose(); renderer.forceContextLoss(); return null; }
 
-  let sharp = Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.75 : 2);
+  const pace = pacer(matchMedia('(pointer: coarse)').matches ? 1.75 : 2);
   let region = null;
   let [width, height] = [0, 0];
   const size = () => {
@@ -28,7 +44,7 @@ export async function startScene(top, box, onFail) {
     if (!b.width || !a.width) return;
     [width, height] = [a.width, a.height];
     region = { x: b.left - a.left, y: b.top - a.top, width: b.width, height: b.height };
-    renderer.setPixelRatio(sharp);
+    renderer.setPixelRatio(pace.sharp);
     renderer.setSize(width, height, false);
     top.style.setProperty('--set-top', `${Math.round(region.y)}px`);
     top.style.setProperty('--set-left', `${Math.round(region.x)}px`);
@@ -39,7 +55,7 @@ export async function startScene(top, box, onFail) {
   const ending = new AbortController();
   const on = (el, type, fn) => el.addEventListener(type, fn, { signal: ending.signal });
   let from = null;
-  on(box, 'pointerdown', (e) => { from = { x: e.clientX, y: e.clientY, yaw: set.hand.yaw, pitch: set.hand.pitch, far: 0 }; box.setPointerCapture(e.pointerId); });
+  on(box, 'pointerdown', (e) => { set.free(set.hand); from = { x: e.clientX, y: e.clientY, yaw: set.hand.yaw, pitch: set.hand.pitch, far: 0 }; box.setPointerCapture(e.pointerId); });
   on(box, 'pointermove', (e) => {
     if (!from) return;
     const x = e.clientX - from.x;
@@ -59,26 +75,25 @@ export async function startScene(top, box, onFail) {
   on(box, 'pointerup', up);
   on(box, 'pointercancel', up);
 
-  let [still, seen, ended] = [false, true, false];
-  let [frame, last, clock, spent, counted] = [0, 0, 0, 0, 0];
-  const resting = () => still || !seen || document.hidden;
-  const wake = () => { set.hold(resting()); if (!resting() && !frame && !ended) { last = 0; frame = requestAnimationFrame(draw); } };
+  let [still, seen, begun, ended] = [false, true, false, false];
+  let [frame, clock, gone] = [0, 0, 0];
+  const resting = () => !begun || still || !seen || document.hidden;
+  const wake = () => { set.hold(resting()); if (!resting() && !frame && !ended) { pace.rest(); frame = requestAnimationFrame(draw); } };
   function draw(now) {
     frame = 0;
     if (ended || resting()) return;
-    const gap = last ? now - last : 16;
-    last = now;
-    const dt = Math.min(gap / 1000, 0.05);
-    clock += dt;
-    const a = top.getBoundingClientRect();
-    set.step(clock, dt, within(-a.top / Math.max(1, a.height), 0, 1));
-    paint();
-    // A phone that can't keep up gets a softer picture first, and then the still one.
-    if (gap < 400) { counted += 1; spent += gap; }
-    if (counted === 50) {
-      const mean = spent / counted;
-      [spent, counted] = [0, 0];
-      if (mean > 40 && sharp > 1) { sharp = Math.max(1, sharp * 0.72); size(); } else if (mean > 55) { onFail(); return; }
+    const gap = pace.turn(now);
+    if (gap) {
+      const dt = Math.min(gap, 0.05);
+      clock += dt;
+      const a = top.getBoundingClientRect();
+      // Someone who scrolled before the 3D came gets there gently.
+      gone += (within(-a.top / Math.max(1, a.height), 0, 1) - gone) * Math.min(1, dt * 7);
+      set.step(clock, dt, gone);
+      const say = pace.verdict();
+      if (say === 'still') { onFail(); return; }
+      if (say === 'softer') size();
+      paint();
     }
     frame = requestAnimationFrame(draw);
   }
@@ -89,6 +104,8 @@ export async function startScene(top, box, onFail) {
   fit.observe(top);
   on(canvas, 'webglcontextlost', (e) => { e.preventDefault(); onFail(); });
 
+  // The first picture here is the one already on the screen, so nobody sees the change.
+  set.step(0, 0, 0);
   size();
   paint();
   canvas.className = 'live';
@@ -96,20 +113,21 @@ export async function startScene(top, box, onFail) {
   top.prepend(canvas);
   void canvas.offsetWidth; // lets it fade in
   top.classList.add('playing');
-  frame = requestAnimationFrame(draw);
+  const begin = setTimeout(() => { begun = true; wake(); }, FADE);
   return {
     hold(p) { still = p; wake(); },
     stop() {
       ended = true;
+      clearTimeout(begin);
       cancelAnimationFrame(frame);
       ending.abort();
       eye.disconnect();
       fit.disconnect();
       set.stop();
+      top.classList.remove('playing'); // the picture is back before the canvas goes
+      canvas.remove();
       renderer.dispose();
       renderer.forceContextLoss();
-      canvas.remove();
-      top.classList.remove('playing');
     },
   };
 }

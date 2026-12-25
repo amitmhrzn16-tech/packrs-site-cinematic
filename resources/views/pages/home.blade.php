@@ -3,23 +3,29 @@
 @extends('layouts.site')
 @section('head')
     @include('partials.head', ['title' => $page['title'], 'description' => $page['description'], 'path' => $page['path'], 'index' => $page['index'], 'ogImage' => $page['og_image'], 'seo' => $page['seo'], 'languages' => ['en' => '/', 'ne' => '/ne']])
-    <link rel="preload" as="image" href="/ride/1-tall.webp" media="(orientation: portrait)" fetchpriority="high">
-    <link rel="preload" as="image" href="/ride/1-wide.webp" media="(orientation: landscape)" fetchpriority="high">
+    <link rel="preload" as="image" href="/ride/1-tall.webp?v={{ @filemtime(public_path('ride/1-tall.webp')) }}" media="(orientation: portrait)" fetchpriority="high">
+    <link rel="preload" as="image" href="/ride/1-wide.webp?v={{ @filemtime(public_path('ride/1-wide.webp')) }}" media="(orientation: landscape)" fetchpriority="high">
 @endsection
 @php
     $pins = $cities->filter(fn ($c) => config("site.map.{$c['slug']}"))->values()->map(fn ($c) => [
         'name' => $c['name'], 'path' => $c['path'], 'branch' => $c['branch_rate'], 'home' => $c['home_rate'],
         'x' => config("site.map.{$c['slug']}.0"), 'y' => config("site.map.{$c['slug']}.1"),
     ]);
+    // A new scene file gets a new address, so nobody plays new movement on an old one.
+    $version = collect(['home-1', 'home-2', 'home-3', 'track', 'home-5'])->max(fn ($f) => @filemtime(public_path("scenes/$f.bin")));
     $scenes = ['home' => 'Hadigaun', 'about' => 'Rush', 'services' => 'Map', 'tracking' => 'Track', 'success' => 'COD'];
 @endphp
 @section('main')
-<div class="ride" id="ride" data-cities="{{ $pins->toJson() }}">
+<div class="ride" id="ride" data-cities="{{ $pins->toJson() }}" data-v="{{ $version }}">
     <script>
         // Before the first look: can this phone draw the 3D? If not, the scenes stay pictures.
         (function (ride) {
             var net = navigator.connection || {}, ok = false;
-            try { ok = !!document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); } catch (e) {}
+            try {
+                var gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+                ok = !!gl && 'DecompressionStream' in window;
+                if (gl) gl.getExtension('WEBGL_lose_context').loseContext(); // a probe shouldn't hold graphics memory
+            } catch (e) {}
             if (ok && !net.saveData && !/2g/.test(net.effectiveType || '') && !matchMedia('(prefers-reduced-motion: reduce)').matches) ride.classList.add('on');
             else ride.dataset.still = '1';
         })(document.getElementById('ride'));

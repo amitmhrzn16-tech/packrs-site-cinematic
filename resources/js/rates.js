@@ -45,6 +45,7 @@ export function rates(roll) {
 
   const mine = () => rows.filter((r) => r.service_type === service.value && r.active);
   const show = () => {
+    if (!form.isConnected) return; // the prices came after the page was left
     const flat = FLAT[service.value];
     const typed = to.value.trim().toLowerCase();
     const rate = flat ?? mine().find((r) => r.to_location.toLowerCase() === typed);
@@ -64,10 +65,9 @@ export function rates(roll) {
     to.placeholder = some ? to.dataset.hint : 'No locations loaded yet…';
 
     const p = price(rate, kg.value);
-    $('rates-result').hidden = !rate;
+    $('rates-result').hidden = !p;
     $('rates-ask').hidden = Boolean(rate);
-    $('rates-result').querySelector('dl').hidden = !p;
-    if (!p) { $('rates-total').textContent = 'Rs –'; $('rates-how').hidden = true; return; }
+    if (!p) return;
     roll($('rates-total'), rs(p.total));
     $('rates-base').textContent = rs(p.base);
     $('rates-upto').textContent = `${p.baseKg} kg`;
@@ -104,9 +104,10 @@ export function rates(roll) {
 
   to.dataset.hint = to.placeholder;
   loadRates().then((data) => {
+    if (!form.isConnected) return;
     rows = data;
     $('rates-count').textContent = `${rows.length.toLocaleString('en-US')} live rates loaded`;
     show();
-  }).catch(() => { $('rates-count').textContent = 'Using flat-rate defaults'; });
+  }).catch(() => { if (form.isConnected) $('rates-count').textContent = 'Using flat-rate defaults'; });
   show();
 }

@@ -50,7 +50,7 @@ export function feelings() {
   // Parts next to each other come in together, one after another.
   const groups = new Map();
   for (const el of document.querySelectorAll('[data-rise]')) {
-    if (el.getBoundingClientRect().top < innerHeight * 0.92) continue;
+    if (el.getBoundingClientRect().top < innerHeight) continue;
     groups.set(el.parentElement, [...(groups.get(el.parentElement) ?? []), el]);
   }
   for (const list of groups.values()) {

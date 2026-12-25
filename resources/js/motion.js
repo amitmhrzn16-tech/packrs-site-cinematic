@@ -1,5 +1,7 @@
 // Movement on every page. Words are on the screen without it, and people who
 // asked their phone for less movement get none.
+import { blend } from './handover.js';
+
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const within = (n, a, b) => Math.min(b, Math.max(a, n));
 let tidy = [];
@@ -24,7 +26,18 @@ function tilt(signal) {
 }
 
 const saver = () => navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType || '');
-const can3d = () => { try { return Boolean(document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true })); } catch { return false; } };
+/** A probe holds on to graphics memory, so this asks once and lets go. */
+let able;
+const can3d = () => {
+  if (able === undefined) {
+    try {
+      const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      able = Boolean(gl) && 'DecompressionStream' in window;
+    } catch { able = false; }
+  }
+  return able;
+};
 /** Words, font and picture go first; this waits for a quiet moment after them. */
 function later(fn) {
   const soon = () => { if ('requestIdleCallback' in window) requestIdleCallback(fn, { timeout: 1500 }); else setTimeout(fn, 300); };
@@ -45,10 +58,11 @@ function scene(signal) {
     pause.setAttribute('aria-pressed', still);
     play?.hold(still);
   }, { signal });
-  later(() => import('./scene/stage.js').then(({ startScene }) => (signal.aborted ? null : startScene(top, box, drop))).then((p) => {
+  later(() => import('./scene/stage.js').then(({ startScene }) => (signal.aborted ? null : startScene(top, box, drop, signal))).then((p) => {
     if (!p) return;
     if (signal.aborted) { p.stop(); return; }
     play = p;
+    if (pause.getAttribute('aria-pressed') === 'true') p.hold(true);
     pause.hidden = false;
   }).catch(() => {}));
 }
@@ -66,9 +80,12 @@ function ride(signal) {
   const on = !root.dataset.still && !calm.matches && !saver() && (root.classList.contains('on') || can3d());
   root.classList.toggle('on', on);
   // On a very short screen the words need the whole height. There the scenes stay pictures.
-  const fits = () => says.every((s) => s.lastElementChild.offsetTop + s.lastElementChild.offsetHeight < innerHeight - (innerWidth > 760 ? 66 : 128));
+  const fits = (spare = 0) => says.every((s) => s.lastElementChild.offsetTop + s.lastElementChild.offsetHeight + spare < innerHeight - (innerWidth > 760 ? 66 : 128));
+  const stage = root.querySelector('.stage');
+  const pics = scenes.map((s) => s.querySelector('.still'));
 
   const where = () => within(-root.getBoundingClientRect().top / Math.max(1, scenes[1].offsetTop - scenes[0].offsetTop), 0, 4.4);
+  let play = null;
   let queued = false;
   const follow = () => {
     queued = false;
@@ -82,49 +99,70 @@ function ride(signal) {
     if (clock.textContent !== left) clock.textContent = left;
     if (!root.classList.contains('on')) { for (const s of says) s.style.opacity = ''; return; }
     says.forEach((s, k) => { const d = u - k; s.style.opacity = within(d < 0 ? 1 + d / 0.4 : 1 - (d - 0.24) / 0.34, 0, 1).toFixed(2); });
+    if (!play) blend(stage, pics, u, false);
   };
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(follow); } };
   addEventListener('scroll', ask, { signal, passive: true });
   addEventListener('resize', ask, { signal, passive: true });
-  follow();
 
-  // The counters start at nothing when they come into view.
+  // The counters start at nothing, and count when they come into view.
+  const count = [...root.querySelectorAll('[data-count]')];
+  const say = (n) => { for (const b of count) b.textContent = Math.floor(b.dataset.count * n).toLocaleString('en-US'); };
+  const stats = root.querySelector('.stats');
   const seen = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return;
     seen.disconnect();
     const began = performance.now();
-    const all = [...root.querySelectorAll('[data-count]')];
     const step = (t) => {
       const n = 1 - (1 - within((t - began) / 1600, 0, 1)) ** 3;
-      for (const b of all) b.textContent = Math.floor(b.dataset.count * n).toLocaleString('en-US');
+      say(n);
       if (n < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
   }, { threshold: 0.5 });
-  if (!calm.matches) seen.observe(root.querySelector('.stats'));
+  if (!calm.matches && stats.getBoundingClientRect().top > innerHeight) { say(0); seen.observe(stats); }
   tidy.push(() => seen.disconnect());
 
   const pause = root.querySelector('.pause');
-  pause.hidden = !on;
-  if (!on) return;
-  let gone = false;
-  let stop = null;
-  const flat = () => { gone = true; stop?.stop(); stop = null; root.classList.remove('on', 'drawn'); pause.hidden = true; ask(); };
-  tidy.push(() => { gone = true; stop?.stop(); });
-  if (!fits()) { flat(); return; }
-  addEventListener('resize', () => { if (!gone && !fits()) flat(); }, { signal, passive: true });
+  pause.hidden = true;
+  if (!on) { follow(); return; }
+
+  /** Pictures that scroll with their words, without 3D. The reader stays at the scene they were reading. */
+  const flat = () => {
+    const [u, moved] = [where(), scrollY > 0];
+    play?.stop();
+    play = null;
+    pics.forEach((p, k) => { p.removeAttribute('style'); scenes[k].prepend(p); });
+    root.classList.remove('on', 'staged');
+    pause.hidden = true;
+    if (moved && u < 4.4) scrollTo({ top: scrollY + root.getBoundingClientRect().top + u * (scenes[1].offsetTop - scenes[0].offsetTop), behavior: 'instant' });
+    follow();
+  };
+  let short = false;
+  const check = () => {
+    if (!short && !fits()) { short = true; flat(); } else if (short && fits(24)) { root.classList.add('on'); motion(); }
+  };
+  addEventListener('resize', check, { signal, passive: true });
+  tidy.push(() => { play?.stop(); play = null; });
+  check();
+  if (short) return;
+
+  // The pictures move behind the words and stay in place there, so one can turn into the next.
+  stage.prepend(...pics);
+  root.classList.add('staged');
+  follow();
   pause.addEventListener('click', () => {
     const still = pause.getAttribute('aria-pressed') !== 'true';
     pause.setAttribute('aria-pressed', still);
-    stop?.hold(still);
+    play?.hold(still);
   }, { signal });
   // Words, font and first picture go first. The 3D comes when the phone has a moment.
-  const load = () => import('./ride.js').then(({ startRide }) => {
-    if (gone) return;
-    stop = startRide(root, where, flat);
-    stop.hold(pause.getAttribute('aria-pressed') === 'true');
-  }).catch(flat);
-  later(load);
+  later(() => import('./ride.js').then(({ startRide }) => {
+    if (signal.aborted || short) return;
+    play = startRide(root, where, pics, () => { play = null; pause.hidden = true; follow(); });
+    pause.hidden = false;
+    play.hold(pause.getAttribute('aria-pressed') === 'true');
+  }).catch(() => {})); // the pictures stay
 }
 
 let ending;

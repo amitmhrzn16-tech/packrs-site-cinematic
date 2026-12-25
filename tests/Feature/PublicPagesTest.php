@@ -124,16 +124,19 @@ class PublicPagesTest extends TestCase
 
     public function test_every_page_has_its_own_scene_and_its_picture(): void
     {
-        $scenes = [];
+        $scenes = $pictures = [];
         foreach ($this->paths() as $path) {
             if ($path === '/') {
                 continue;
             }
-            $this->assertSame(1, preg_match('~class="set" data-scene="([a-z-]+)"~', $this->get($path)->getContent(), $m), $path);
-            $this->assertFileExists(public_path("scenes/$m[1].glb"));
-            $this->assertFileExists(public_path("scenes/$m[1].webp"));
+            $this->assertSame(1, preg_match('~class="set" data-scene="([a-z-]+)".*?src="/scenes/([a-z-]+)\.webp\?v=\w+"~s', $this->get($path)->getContent(), $m), $path);
+            $this->assertFileExists(public_path("scenes/$m[1].bin"));
+            $this->assertFileExists(public_path("scenes/$m[2].webp"));
+            $pictures[] = $m[2];
             $scenes[$m[1]][] = $path;
         }
+        // The picture shows the 3D's first moment, so a city's has its own name on the sign.
+        $this->assertSame(array_unique($pictures), $pictures);
         foreach ($scenes as $scene => $paths) {
             // City pages share three kinds of land, each with the city's own name on the sign.
             if (! str_starts_with($scene, 'city-')) {
@@ -141,7 +144,7 @@ class PublicPagesTest extends TestCase
             }
         }
         foreach (['home-1', 'home-2', 'home-3', 'home-5', 'lost'] as $scene) {
-            $this->assertFileExists(public_path("scenes/$scene.glb"));
+            $this->assertFileExists(public_path("scenes/$scene.bin"));
         }
     }
 

@@ -23,9 +23,10 @@ function softSpot() {
   return new CanvasTexture(c);
 }
 
-/** file: the scene in public/scenes. act: what plays in it. more: what the act needs from the page. */
+/** file: the scene in public/scenes. act: what plays in it. more: what the act needs from the page, the file's version,
+ *  and a signal that calls the load off. */
 export async function createSet(file, act, more = {}) {
-  const f = await model(`/scenes/${file}.glb`);
+  const f = await model(`/scenes/${file}.bin${more.version ? `?v=${more.version}` : ''}`, more.signal);
   const scene = new Scene();
   scene.add(...f.roots);
   const eye = f.about.cam;
@@ -74,6 +75,8 @@ export async function createSet(file, act, more = {}) {
         a.then(finish);
       });
     },
+    /** Stops whatever moves this thing. */
+    free(what) { for (const end of Object.values(busy.get(what) ?? {})) end(); },
     wait: (seconds) => s.go({ n: 0 }, { n: 1 }, { type: 'tween', duration: seconds, ease: 'linear' }),
     /** Through the air, from where it is to a point. */
     hop(o, to, high = 1.6, duration = 0.8) {
@@ -98,7 +101,7 @@ export async function createSet(file, act, more = {}) {
 
   const ray = new Raycaster();
   return {
-    scene, camera, view, hand, go: s.go, parts: f.parts,
+    scene, camera, view, hand, go: s.go, free: s.free, parts: f.parts,
     /** One step of the act. gone: how far the reader has scrolled past, 0 to 1. */
     step(t, dt, gone) { for (const k of ticks) k(t, dt, gone); },
     /** region: the part of the canvas the picture fills. The canvas around it shows more of the same world. */

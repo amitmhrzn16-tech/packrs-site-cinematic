@@ -40,9 +40,12 @@ mkdir -p storage/framework/{cache/data,sessions,views,testing} storage/logs boot
 echo "==> Composer install"
 composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
 
-echo "==> Node install/build"
-npm ci
-npm run build
+# server-update.sh builds beside the site first, so visitors never get a page without its files.
+if [ "${SKIP_BUILD:-}" != 1 ]; then
+  echo "==> Node install/build"
+  npm ci
+  npm run build
+fi
 
 echo "==> Laravel optimize clear"
 php artisan optimize:clear

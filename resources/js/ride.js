@@ -1,73 +1,76 @@
 // Plays the front page's five scenes on one canvas that stays behind the words. motion.js loads this file only on
 // the front page, after the words are on the screen, and only where the phone can draw 3D.
 import { Vector3 } from 'three';
+import { blend, place } from './handover.js';
+import { pacer, warmUp } from './scene/pace.js';
 import { createSet } from './scene/set.js';
 import { paper } from './scene/stage.js';
 
 const TAP = 6; // a finger that moved fewer pixels than this tapped, it didn't drag
 const NEPAL = 2;
-// File in public/scenes, act, and the sky above and at the horizon.
-const LOOKS = [
-  ['home-1', 'morning', '#7ccbe9', '#d9f0f7'],
-  ['home-2', 'rush', '#ffb050', '#ffe0ae'],
-  ['home-3', 'coverage', '#ffd91a', '#ffe768'],
-  ['track', 'track', '#14234a', '#1b2f62'],
-  ['home-5', 'door', '#0b1c3f', '#24417c'],
-];
+const FADE = 0.3; // seconds the canvas takes to cover the picture
+// File in public/scenes, and the act that plays in it.
+const SCENES = [['home-1', 'morning'], ['home-2', 'rush'], ['home-3', 'coverage'], ['track', 'track'], ['home-5', 'door']];
 const within = (n, a, b) => Math.min(b, Math.max(a, n));
-const mix = (a, b, n) => `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - n) + parseInt(b.slice(i, i + 2), 16) * n)).join(' ')})`;
 
-/** Where the picture sits: under the words on a phone, beside them on a wide screen. */
+/** Where the picture sits: under the words on a phone, beside them on a wide screen. site.css puts the stills there too. */
 export const regionFor = (width, height) => (height > width
   ? { x: 0, y: height * 0.4, width, height: height * 0.52 }
   : { x: width * 0.4, y: height * 0.13, width: width * 0.6, height: height * 0.8 });
 
-/** readScroll says how far the reader is, 0 to 4.2. lost runs if the phone takes the 3D away. */
-export function startRide(root, readScroll, lost) {
+/** readScroll says how far the reader is, 0 to 4.4. pics: the stills under the canvas. lost runs if the phone takes the 3D away. */
+export function startRide(root, readScroll, pics, lost) {
   const canvas = root.querySelector('canvas');
   const stage = root.querySelector('.stage');
+  const over = root.querySelector('.over');
   const tag = root.querySelector('.pin-tag');
-  const scenes = [...root.querySelectorAll('.scene')];
   const cities = JSON.parse(root.dataset.cities);
-  const renderer = paper(canvas, { alpha: true });
-  renderer.setClearColor(0, 0);
+  const renderer = paper(canvas);
 
-  const sets = []; // one place for each scene: undefined, 'coming', or the set
+  const sets = []; // one place for each scene: undefined, a load on its way, or the set
   let ended = false;
   let held = false;
+  let state = 0;
+  const ready = (k) => (sets[k]?.step ? sets[k] : null);
   const need = (k) => {
-    if (sets[k] || !LOOKS[k]) return;
-    sets[k] = 'coming';
-    createSet(LOOKS[k][0], LOOKS[k][1]).then((set) => {
-      if (ended) { set.stop(); return; }
-      if (innerWidth < 900 && Math.abs(k - state) > 1) { set.stop(); sets[k] = undefined; return; } // the reader went past
+    if (sets[k] || !SCENES[k]) return;
+    const stop = new AbortController();
+    const load = { stop: () => stop.abort() };
+    sets[k] = load;
+    const gone = () => ended || sets[k] !== load;
+    createSet(...SCENES[k], { version: root.dataset.v, signal: stop.signal }).then(async (set) => {
       set.hold(true);
-      set.clock = 0;
+      if (!gone()) await warmUp(renderer, set, gone);
+      if (gone()) { set.stop(); return; }
+      Object.assign(set, { clock: 0, cover: 0, playing: false });
+      set.step(0, 0, 0); // its first moment is the picture that already shows
       sets[k] = set;
-    }).catch(() => { sets[k] = 'failed'; }); // its picture stays
+    }).catch(() => {
+      // The picture stays. Half a minute later it may try again.
+      if (sets[k] === load) setTimeout(() => { if (sets[k] === load) sets[k] = undefined; }, 30000);
+    });
   };
-  const ready = (k) => (typeof sets[k] === 'object' ? sets[k] : null);
-  /** A phone keeps two scenes at a time, not five. */
-  const drop = (at) => {
-    if (innerWidth >= 900) return;
-    sets.forEach((set, k) => { if (Math.abs(k - at) > 1 && ready(k)) { set.stop(); sets[k] = undefined; scenes[k].classList.remove('live'); } });
+  /** A phone keeps the scenes next to the reader, not all five. */
+  const tidy = () => {
+    const far = innerWidth < 900 ? 1 : 4;
+    sets.forEach((set, k) => { if (set && Math.abs(k - state) > far) { set.stop(); sets[k] = undefined; } });
   };
 
-  let sharp = Math.min(devicePixelRatio || 1, innerWidth < 900 ? 1.6 : 1.75);
+  const pace = pacer(innerWidth < 900 ? 1.6 : 1.75);
   let [width, height] = [0, 0];
   let region = null;
+  const paint = (set) => { set.aim(region, width, height); renderer.render(set.scene, set.camera); };
   const fit = () => {
     width = stage.clientWidth;
     height = stage.clientHeight;
     if (!width || !height) return;
-    region = regionFor(width, height);
-    renderer.setPixelRatio(sharp);
+    // The browser's bars come and go; the scene keeps to the part that always shows.
+    region = regionFor(width, Math.min(height, over.clientHeight || height));
+    renderer.setPixelRatio(pace.sharp);
     renderer.setSize(width, height, false);
-    const set = ready(state);
-    if (set?.shown) renderer.render(set.scene, set.camera); // a new size clears the picture
+    if (ready(state)) paint(ready(state)); // a new size clears the picture
   };
 
-  let state = 0;
   let from = null;
   let picked = -1;
   let shown = -1;
@@ -95,6 +98,7 @@ export function startRide(root, readScroll, lost) {
   const hold = (e) => {
     const set = ready(state);
     if (!set || e.target.closest('a, button, .glass') || e.button > 0) return;
+    set.free(set.hand);
     from = { x: e.clientX, y: e.clientY, yaw: set.hand.yaw, pitch: set.hand.pitch, far: 0, set };
   };
   const move = (e) => {
@@ -137,59 +141,55 @@ export function startRide(root, readScroll, lost) {
     tag.style.transform = `translate(${within(at[0], half, width - half) - tag.offsetWidth / 2}px, ${Math.max(70, at[1] - tag.offsetHeight - 14)}px)`;
   };
 
-  let [frame, last, slow] = [0, 0, 0];
+  let frame = 0;
   let onScreen = true;
-  let u = readScroll();
+  let before = readScroll();
+  let u = before; // follows the reader a little softly
   const draw = (now) => {
     frame = requestAnimationFrame(draw);
     if (!width) return;
-    const gap = (now - last) / 1000;
-    const dt = Math.min(0.05, gap || 0);
-    last = now;
-    // A phone that can't keep up gets a softer picture, never a jerky one.
-    if (gap > 0.042 && gap < 0.3) slow += 1; else slow = Math.max(0, slow - 0.5);
-    if (slow > 40 && sharp > 0.8) { sharp = Math.max(0.8, sharp * 0.75); slow = 0; fit(); }
-
+    const gap = pace.turn(now);
+    if (!gap) return;
+    const dt = Math.min(0.05, gap);
     const goal = readScroll();
+    const speed = Math.abs(goal - before) / dt;
+    before = goal;
     // Paused, and nobody scrolling or dragging: nothing to draw, nothing to spend.
-    if (held && ready(state)?.shown && !from && picked === shown && Math.abs(goal - u) < 0.0004) return;
+    if (held && ready(state)?.cover >= 1 && !from && picked === shown && Math.abs(goal - u) < 0.0004) return;
     u += (goal - u) * (1 - Math.exp(-dt * 9));
-    const k = within(Math.floor(u + 0.45), 0, LOOKS.length - 1);
-    if (k !== state) {
+
+    const { at, shade } = place(goal);
+    if (at !== state) {
       const old = ready(state);
       if (old) { old.hold(true); old.playing = false; }
-      state = k;
+      state = at;
+      if (ready(at)) ready(at).cover = 0; // its picture shows first
       from = null;
       root.classList.remove('can-tap');
-      drop(k);
+      tidy();
     }
-    const set = ready(k);
-    if (set && set.playing !== !held) { set.playing = !held; set.hold(held); }
-    // The sky of one scene turns into the next; the picture fades through it.
-    const turn = u - k + 0.45; // 0 as this scene takes over, 1 as the next one does
-    const [a, b, n] = turn < 0.12 && k ? [LOOKS[k - 1], LOOKS[k], 0.5 + turn / 0.24] : [LOOKS[k], LOOKS[Math.min(k + 1, LOOKS.length - 1)], within((turn - 0.88) / 0.24, 0, 0.5)];
-    stage.style.setProperty('--sky', mix(a[2], b[2], n));
-    stage.style.setProperty('--low', mix(a[3], b[3], n));
-    if (!set) { canvas.style.opacity = 0; need(k); showTag(); return; }
-    if (!held) set.clock += dt;
-    set.step(set.clock, held ? 0 : dt, within((u - k) / 0.55, 0, 1));
-    set.aim(region, width, height);
-    renderer.render(set.scene, set.camera);
-    canvas.style.opacity = within(Math.min(k ? turn / 0.12 : 1, k < LOOKS.length - 1 ? (1 - turn) / 0.12 : 1), 0, 1).toFixed(2);
+    // Someone flying past a scene doesn't need it.
+    if (speed < 2.5) { need(at); if (ready(at)) need(goal - at < -0.2 ? at - 1 : at + 1); }
+    const set = ready(at);
+    if (!set) { canvas.style.opacity = 0; blend(stage, pics, goal, false); showTag(); return; }
+
+    // The canvas covers the picture first, and then the act begins.
+    const going = !held && set.cover >= 1;
+    if (set.playing !== going) { set.playing = going; set.hold(!going); }
+    if (going) set.clock += dt;
+    set.step(set.clock, going ? dt : 0, within((u - at) / 0.55, 0, 1));
+    if (pace.verdict() === 'softer') fit(); else paint(set);
+    set.cover = Math.min(1, set.cover + dt / FADE);
+    canvas.style.opacity = (shade * set.cover).toFixed(3);
+    blend(stage, pics, goal, set.cover >= 1);
     showTag();
-    if (!set.shown) {
-      set.shown = true;
-      scenes[k].classList.add('live');
-      root.classList.add('drawn');
-      need(k + 1); // the next one is ready before the reader is
-    } else if (u - k > 0.1) need(k + 1);
-    else if (u - k < -0.2) need(k - 1);
   };
   const run = () => {
     cancelAnimationFrame(frame);
     const on = onScreen && !document.hidden;
-    ready(state)?.hold(held || !on);
-    if (on) { last = performance.now(); frame = requestAnimationFrame(draw); }
+    const set = ready(state);
+    if (set) { set.playing = on && !held && set.cover >= 1; set.hold(!set.playing); }
+    if (on) { pace.rest(); frame = requestAnimationFrame(draw); }
   };
 
   const ending = new AbortController();
@@ -205,19 +205,25 @@ export function startRide(root, readScroll, lost) {
   seen.observe(root);
 
   const stop = () => {
+    if (ended) return;
     ended = true;
     ending.abort();
     size.disconnect();
     seen.disconnect();
     cancelAnimationFrame(frame);
-    sets.forEach((set, k) => ready(k)?.stop());
-    for (const s of scenes) s.classList.remove('live');
+    for (const set of sets) set?.stop();
+    tag.hidden = true;
     renderer.dispose();
+    renderer.forceContextLoss();
+    // A canvas gives one context only. The next start gets a fresh one.
+    const next = canvas.cloneNode();
+    next.removeAttribute('style');
+    canvas.replaceWith(next);
   };
-  // Some phones take the 3D away when memory runs low. The still pictures take over.
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stop(); root.classList.remove('on', 'drawn'); lost(); }, { signal });
+  // Some phones take the 3D away when memory runs low. The pictures take over in the same place.
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stop(); lost(); }, { signal });
 
   fit();
   run();
-  return { stop, hold: (still) => { held = still; } };
+  return { stop, hold: (still) => { held = still; run(); } };
 }

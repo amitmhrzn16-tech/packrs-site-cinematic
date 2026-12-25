@@ -71,6 +71,7 @@ healthy() {
   js="$(grep -oE '/build/assets/site-[A-Za-z0-9_-]+\.js' "$BODY" | head -n 1)"
   [ -n "$css" ] && [ "$(get "$css" "$BODY")" = 200 ] || { echo "Check failed: page design"; return 1; }
   [ -n "$js" ] && [ "$(get "$js" "$BODY")" = 200 ] || { echo "Check failed: page script"; return 1; }
+  [ "$(get /scenes/home-1.bin "$BODY")" = 200 ] || { echo "Check failed: front page animation"; return 1; }
   [ "$(get /book "$BODY")" = 200 ] && grep -q 'id="book"' "$BODY" || { echo "Check failed: pickup form"; return 1; }
   [ "$(get /sitemap.xml "$BODY")" = 200 ] && grep -q '<urlset' "$BODY" || { echo "Check failed: sitemap"; return 1; }
   [ "$(get /admin/login "$BODY")" = 200 ] && grep -q 'id="root"' "$BODY" || { echo "Check failed: admin sign-in page"; return 1; }
@@ -137,7 +138,7 @@ if [ -s "$LIST" ]; then
 fi
 rm -f "$LIST"
 mkdir -p .git/info
-grep -qxF '*.theirs-*' .git/info/exclude 2>/dev/null || echo '*.theirs-*' >> .git/info/exclude
+for x in '*.theirs-*' '/public/build.next'; do grep -qxF "$x" .git/info/exclude 2>/dev/null || echo "$x" >> .git/info/exclude; done
 
 # ── 5. Update, and go back if anything fails. ────────────────────────────────
 OLD="$(git rev-parse HEAD)"
@@ -147,10 +148,13 @@ git diff --name-only --diff-filter=D HEAD > "$KEEP/deleted-by-hand"
 echo "==> Files changed by hand on the server: $(wc -l < "$KEEP/changed-by-hand")"
 tar czf "$KEEP/changed-by-hand.tgz" -T "$KEEP/changed-by-hand"
 
+NEXT="$KEEP/next"
 go_back() {
   trap - EXIT
-  echo "==> Putting the previous version back"
+  trap '' PIPE HUP # the way back finishes even when nobody listens any more
   set +e
+  echo "==> Putting the previous version back"
+  rm -rf public/build.next; git worktree remove --force "$NEXT" 2>/dev/null
   git reset -q --hard "$OLD"
   tar xzf "$KEEP/changed-by-hand.tgz"
   while IFS= read -r f; do rm -f -- "$f"; done < "$KEEP/deleted-by-hand"
@@ -166,8 +170,22 @@ go_back() {
 trap go_back EXIT
 
 git fetch -q origin main
+
+# The new pages need the new scripts from the first second, so these are built beside the
+# site and swapped in with the code. Files of the old build stay for people who are reading now.
+git worktree prune
+git worktree add -q --detach "$NEXT" origin/main
+ln -s "$PWD/.env" "$NEXT/.env" # the admin pages take their address from it
+(cd "$NEXT" && npm ci && npm run build)
+[ -s "$NEXT/public/build/manifest.json" ] || { echo "ERROR: the new build is empty."; false; }
+if [ -d public/build/assets ]; then find public/build/assets -type f -mtime -30 -exec cp -an -t "$NEXT/public/build/assets" {} +; fi
+rm -rf public/build.next && cp -a "$NEXT/public/build" public/build.next
+git worktree remove --force "$NEXT"
+
 git reset -q --hard origin/main
-bash scripts/deploy.sh
+if [ -e public/build ]; then mv -T public/build "$KEEP/build-before"; fi
+mv -T public/build.next public/build
+SKIP_BUILD=1 bash scripts/deploy.sh
 settle healthy
 AFTER="$(db pickups)"
 [ "$AFTER" -ge "$BEFORE" ] || { echo "Check failed: pickup requests are missing"; false; }

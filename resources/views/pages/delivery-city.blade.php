@@ -16,6 +16,7 @@
 @include('partials.top', [
     'scene' => 'city-'.config('site.land.'.$city['slug'], 'plain'),
     'word' => $n,
+    'still' => 'city-'.$city['slug'],
     'title' => "Courier from Kathmandu to $n",
     'text' => "A parcel of up to {$city['base_kg']} kg costs {$rs($city['branch_rate'])} when it's collected at the ".($branch ? "$branch branch" : 'branch').", or {$rs($city['home_rate'])} delivered to the home.",
     'crumbs' => [['Home', '/'], ['Delivery by city', '/delivery'], [$n, $city['path']]],

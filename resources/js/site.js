@@ -83,7 +83,7 @@ function book() {
 export function page() {
   rates(roll);
   book();
-  if ($('intl')) import('./intl.js').then((m) => m.default());
+  if ($('intl')) import('./intl.js').then((m) => m.default()).catch(() => {}); // the price list below still reads
   motion();
 }
 

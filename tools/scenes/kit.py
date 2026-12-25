@@ -1,5 +1,5 @@
 """Builds one website scene in Blender: puts models together, bakes the light into the
-vertices, and writes a small .glb plus a still picture of the same view."""
+vertices, and writes a small packed file (pack.py) plus a still picture of the same view."""
 import re, bpy, bmesh, sys, os, math, io, json, struct, contextlib, time
 import numpy as np
 from mathutils import Vector, Matrix, Euler, Quaternion
@@ -440,8 +440,10 @@ def write(parts, floors, tex):
     j = dict(asset=dict(version='2.0', generator='Packrs scene kit, Blender ' + bpy.app.version_string), extensionsUsed=['EXT_texture_webp', 'KHR_materials_unlit', 'KHR_mesh_quantization'], extensionsRequired=['KHR_mesh_quantization'] + (['EXT_texture_webp'] if TX else []), scene=0, scenes=[dict(nodes=[idx[g] for g, d in GROUPS.items() if not d['parent']], extras=META)], nodes=ND, meshes=MS, materials=MT, accessors=AC, bufferViews=BV, buffers=[dict(byteLength=len(out))])
     if TX: j.update(textures=TX, images=IM)
     J = json.dumps(j, separators=(',', ':')).encode(); J += b' ' * (-len(J) % 4)
-    with open(OUT + n + '.glb', 'wb') as f: f.write(struct.pack('<4sII', b'glTF', 2, 20 + len(J) + 8 + len(out)) + struct.pack('<I4s', len(J), b'JSON') + J + struct.pack('<I4s', len(out), b'BIN\0') + bytes(out))
-    import gzip; z = len(gzip.compress(open(OUT + n + '.glb', 'rb').read(), 6)); print(f'{n}: {tri} tris, {ver} points, {len(MS)} draws, {os.path.getsize(OUT + n + ".glb") // 1000} kB, {z // 1000} kB zipped', flush=True)
+    from pack import pack
+    file = pack(struct.pack('<4sII', b'glTF', 2, 20 + len(J) + 8 + len(out)) + struct.pack('<I4s', len(J), b'JSON') + J + struct.pack('<I4s', len(out), b'BIN\0') + bytes(out))
+    with open(OUT + n + '.bin', 'wb') as f: f.write(file)
+    print(f'{n}: {tri} tris, {ver} points, {len(MS)} draws, {len(file) // 1000} kB', flush=True)
     from PIL import Image as I2
     if os.path.exists('/tmp/' + n + '.png'):
         I2.open('/tmp/' + n + '.png').save(OUT + n + '.webp', quality=80, method=6, alpha_quality=80)

@@ -20,6 +20,12 @@ const jump = async (s, o, high = 0.8) => {
   if (rest.get(o) === me) { o.position.y = me.y; rest.delete(o); }
 };
 
+/** Three lengths of the same street, always with the view in the middle of them. */
+const lay = (street, more, long, way) => {
+  const x = ((way + long / 2) % long) - long / 2;
+  [more[0], street, more[1]].forEach((c, i) => { c.position.x = (i - 1) * long - x; });
+};
+
 /** Services: the Packrs yard. Parcels jump into whatever leaves next, and scrolling sends them off. */
 function services(s) {
   const [van, truck, scooter] = kept(['van', 'truck', 'scooter'].map(s.get));
@@ -38,6 +44,7 @@ function services(s) {
     p.o.scale.setScalar(0.001);
     jump(s, to.o, 0.16);
     await s.wait(0.5);
+    s.free(p.o.position); s.free(p.o.scale); rest.delete(p.o); p.o.scale.setScalar(0.001);
     p.o.position.copy(p.at);
     await s.go(p.o.scale, { x: 1, y: 1, z: 1 }, { stiffness: 260, damping: 14 });
   });
@@ -58,15 +65,14 @@ function sameDay(s) {
   const street = s.get('street');
   const rider = s.get('rider');
   const long = s.about.loop;
-  const more = [-1, 1].map((k) => { const c = street.clone(); c.position.x += k * long; s.scene.add(c); return c; });
+  const more = [-1, 1].map(() => { const c = street.clone(); s.scene.add(c); return c; });
   s.shadow(rider, 3, 1.3);
   s.end(() => s.top.style.removeProperty('--dusk'));
   let way = 0;
   let speed = 7;
   s.tick((t, dt, gone) => {
     way = (way + dt * speed) % long;
-    street.position.x = -way;
-    more.forEach((c, i) => { c.position.x = (i ? long : -long) - way; });
+    lay(street, more, long, way);
     rider.position.y = abs(sin(t * 11)) * 0.035;
     rider.rotation.x = sin(t * 1.3) * 0.05;
     rider.position.z = sin(t * 0.6) * 0.5;
@@ -131,8 +137,8 @@ function pickup(s) {
   const bike = s.get('scooter');
   const pin = s.get('pin');
   const loads = kept(s.all('p')).reverse();
-  s.shadow(bike, 2.8, 1.2);
-  const [stopAt, y] = [bike.position.x, pin.position.y];
+  s.shadow(bike, 1.2, 2.8);
+  const [stopAt, y] = [bike.position.x, pin.position.y - 2.3];
   s.repeat(async () => {
     await s.wait(0.7);
     for (const l of loads) {
@@ -204,7 +210,7 @@ function coverage(s) {
     clouds.forEach((c, i) => { c.o.position.x = c.at.x + sin(t * 0.12 + i * 2) * 1.8; });
     s.view.yaw = sin(t * 0.2) * 0.13;
     s.view.pitch = gone * 0.4;
-    s.view.zoom = 1 - gone * 0.2;
+    s.view.zoom = 1.08 - gone * 0.24;
   });
   return { tap: (name) => { if (name.startsWith('c_')) next = s.get(name); jump(s, s.get(name.startsWith('c_') ? name : 'home'), 0.9); } };
 }
@@ -216,7 +222,7 @@ function hillRoad(s) {
   const way = new CatmullRomCurve3(s.about.path.map((p) => V(...p)));
   const clouds = kept(s.all('cloud'));
   s.shadow(truck, 1.4, 3.4);
-  let u = 0.02;
+  let u = 0.06;
   let push = 1;
   s.tick((t, dt, gone) => {
     u += dt * 0.034 * push;
@@ -263,6 +269,7 @@ function city(s) {
   const tempo = s.get('tempo');
   const boats = kept(s.all('boat'));
   const at = truck.position.x;
+  const from = (tempo?.position.x ?? 0) + 60;
   s.shadow(truck, s.file === 'city-hill' ? 4.6 : 5.4, 2.4);
   if (tempo) s.shadow(tempo, 3.6, 1.8);
   let off = 0;
@@ -274,7 +281,7 @@ function city(s) {
   s.tick((t, dt, gone) => {
     truck.position.x = at + off + gone * 6;
     truck.rotation.z = sin(t * 8) * 0.004;
-    if (tempo) tempo.position.x = ((t * 2.1 + 20) % 40) - 20;
+    if (tempo) tempo.position.x = ((t * 2.1 + from) % 40) - 20;
     boats.forEach((k, i) => { k.o.position.y = k.at.y + sin(t * 1.4 + i) * 0.03; k.o.position.x = k.at.x + sin(t * 0.25 + i * 2) * 0.9; k.o.rotation.y = sin(t * 0.3 + i) * 0.14; k.o.rotation.x = sin(t * 1.1 + i) * 0.03; });
     s.view.yaw = sin(t * 0.24) * 0.09;
   });
@@ -297,7 +304,7 @@ function rates(s) {
       const on = kg > steps[i];
       if (on === l.on) return;
       l.on = on;
-      if (on) { s.go(l.o.scale, { x: 1, y: 1, z: 1 }, { type: 'tween', duration: 0.05 }); l.o.position.y = l.at.y + 4.5; s.go(l.o.position, { y: l.at.y }, { type: 'spring', stiffness: 170, damping: 15, delay: i * 0.12 }); } else s.go(l.o.scale, { x: 0.001, y: 0.001, z: 0.001 }, { type: 'tween', duration: 0.2 });
+      if (on) { s.go(l.o.scale, { x: 1, y: 1, z: 1 }, { type: 'tween', duration: 0.05 }); l.o.position.y = l.at.y + 4.5; s.go(l.o.position, { y: l.at.y }, { type: 'spring', stiffness: 170, damping: 26, delay: i * 0.12 }); } else s.go(l.o.scale, { x: 0.001, y: 0.001, z: 0.001 }, { type: 'tween', duration: 0.2 });
     });
     s.go(plate.position, { y: [plateY, plateY - 0.07, plateY] }, { type: 'tween', duration: 0.5, delay: 0.3 });
   };
@@ -353,6 +360,7 @@ function international(s) {
   s.end(() => watch?.disconnect());
   const face = (lon, lat, how) => { const y = (-(lon - 85) * PI) / 180; const now = globe.rotation.y; const turn = now + ((((y - now + PI) % (2 * PI)) + 2 * PI) % (2 * PI)) - PI; return s.go(globe.rotation, { x: (lat * PI) / 230, y: turn }, how); };
   globe.rotation.x = 0.35;
+  let done = 0.4; // the opening picture has the plane on its way already
   s.repeat(async () => {
     const name = next ?? names[Math.floor(Math.random() * names.length)];
     next = null;
@@ -370,8 +378,7 @@ function international(s) {
     trail.geometry.setDrawRange(0, 0);
     globe.add(trail);
     const all = trail.geometry.index.count;
-    face(lon, lat, { type: 'tween', duration: 2.8, ease: 'easeInOut' });
-    await s.go(0, 1, { type: 'tween', duration: 3, ease: 'easeInOut', onUpdate: (n) => {
+    const fly = (n) => {
       const k = min(0.999, n);
       const p = path.getPointAt(k);
       const q = path.getTangentAt(k);
@@ -383,7 +390,12 @@ function international(s) {
       plane.quaternion.setFromRotationMatrix(plane.matrix);
       plane.scale.setScalar(0.52 * min(1, 0.15 + n * 8, 0.15 + (1 - n) * 8));
       trail?.geometry.setDrawRange(0, Math.floor((all * n) / 30) * 30);
-    } });
+    };
+    if (done) globe.rotation.set(0.35, (-(lon - 85) * PI * done) / 180, 0);
+    fly(done);
+    face(lon, lat, { type: 'tween', duration: 2.8, ease: 'easeInOut' });
+    await s.go(done, 1, { type: 'tween', duration: 3, ease: 'easeInOut', onUpdate: fly });
+    done = 0;
     await s.go(there.scale, { x: [1, 2.6, 1], y: [1, 2.6, 1], z: [1, 2.6, 1] }, { type: 'tween', duration: 0.6 });
     for (let i = 0; i < 6 && !next; i += 1) await s.wait(0.3);
     if (!next) await face(85, 24, { type: 'tween', duration: 1.4, ease: 'easeInOut' });
@@ -467,12 +479,13 @@ function track(s) {
     s.scene.add(m);
     return { m, flat };
   });
-  let went = 0;
+  let went = 1.6;
   let quick = 1;
   let turn = 0;
   s.tick((t, dt, gone) => {
     went += dt * 2.6 * quick;
     if (went > all + 5) went = 0;
+    bike.scale.setScalar(max(0.001, min(1, went * 1.5, (all + 5 - went) * 1.5)));
     let left = min(all, went + gone * 4);
     const done = left;
     let k = 0;
@@ -480,7 +493,7 @@ function track(s) {
     const way = at[k + 1].clone().sub(at[k]).normalize();
     bike.position.copy(at[k]).addScaledVector(way, min(left, legs[k]));
     const want = Math.atan2(way.x, way.z) - PI / 2;
-    turn += (want - turn) * min(1, dt * 9);
+    turn += (want - turn) * (dt ? min(1, dt * 9) : 1);
     bike.rotation.y = turn;
     let sum = 0;
     line.forEach(({ m, flat }, i) => {
@@ -498,7 +511,7 @@ function track(s) {
       if (!hit) c.on = false;
     });
     s.view.yaw = sin(t * 0.17) * 0.12;
-    s.view.x = (bike.position.x - s.view.x) * 0.02 + s.view.x * 0.98;
+    s.view.x += (bike.position.x * 0.98 - s.view.x) * (dt ? 1 - Math.exp(-dt * 1.2) : 1);
   });
   return { tap: () => s.go(1, 5, { type: 'tween', duration: 0.9, repeat: 1, repeatType: 'reverse', onUpdate: (n) => { quick = n; } }) };
 }
@@ -510,14 +523,12 @@ function about(s) {
   const clouds = kept(s.all('cloud'));
   const birds = kept(s.all('bird'));
   const rider = s.get('rider');
-  const up = { n: 0 };
-  sun.position.y = y - 7;
-  s.go(up, { n: 1 }, { type: 'tween', duration: 5, ease: 'easeOut' });
+  const up = { n: 1 };
   s.tick((t, dt, gone) => {
     sun.position.y = y - 7 + up.n * 7 + gone * 4;
     sun.position.x = x - (1 - up.n) * 3;
-    clouds.forEach((c, i) => { c.o.position.x = c.at.x + ((t * 0.35 + i * 3) % 14) - 4; });
-    birds.forEach((b, i) => { const a = t * 0.45 + i * 0.5; b.o.position.set(b.at.x + sin(a) * 5, b.at.y + sin(a * 2.1) * 0.5, b.at.z + cos(a) * 2); b.o.rotation.y = a; b.o.scale.y = 0.4 + abs(sin(t * 7 + i)) * 2; });
+    clouds.forEach((c, i) => { c.o.position.x = c.at.x + (sin(t * 0.1 + i) - sin(i)) * 2; });
+    birds.forEach((b, i) => { const a = t * 0.45 + i * 0.5; b.o.position.set(b.at.x + (sin(a) - sin(i * 0.5)) * 5, b.at.y + sin(a * 2.1) * 0.5, b.at.z + (cos(a) - cos(i * 0.5)) * 2); b.o.rotation.y = a; b.o.scale.y = 0.4 + abs(sin(t * 7 + i)) * 2; });
     rider.rotation.y = sin(t * 0.6) * 0.06;
     s.tint('#c79bb0', 0.5 * (1 - up.n));
     s.view.yaw = sin(t * 0.2) * 0.05;
@@ -542,7 +553,7 @@ function contact(s) {
   };
   s.repeat(async () => {
     await s.wait(1.2);
-    for (const b of talk) b.o.scale.setScalar(0.001);
+    await Promise.all(talk.map((b) => s.go(b.o.scale, { x: 0.001, y: 0.001, z: 0.001 }, { type: 'tween', duration: 0.2 })));
     for (const [i, b] of talk.entries()) {
       if (i === 2) await ring();
       await s.go(b.o.scale, { x: 1, y: 1, z: 1 }, { stiffness: 320, damping: 15 });
@@ -575,7 +586,7 @@ function online(s) {
     for (const l of loads) {
       l.o.position.set(l.at.x, l.at.y + 3.5, l.at.z);
       l.o.scale.setScalar(1);
-      s.go(l.o.position, { y: l.at.y }, { stiffness: 210, damping: 16 });
+      s.go(l.o.position, { y: l.at.y }, { stiffness: 210, damping: 29 });
       await s.wait(0.22);
     }
     await s.go(van.position, { x: at }, { type: 'tween', duration: 2, ease: [0.1, 0.5, 0.3, 1] });
@@ -657,13 +668,17 @@ function morning(s) {
   s.shadow(bike, 1.3, 3);
   s.shadow(taxi, 2.4, 5);
   const here = bike.position.z;
-  const pace = { n: 1 };
+  const pace = { n: 0 };
+  let first = true;
   s.repeat(async () => {
-    bike.position.z = here - 46;
-    pace.n = 1;
-    s.go(pace, { n: 0 }, { type: 'tween', duration: 4.2, ease: [0.7, 0, 1, 1] });
-    await s.go(bike.position, { z: here }, { type: 'tween', duration: 4.2, ease: [0.25, 0.55, 0.4, 1] });
-    await jump(s, bike, 0.25);
+    if (!first) {
+      bike.position.z = here - 46;
+      pace.n = 1;
+      s.go(pace, { n: 0 }, { type: 'tween', duration: 4.2, ease: [0.7, 0, 1, 1] });
+      await s.go(bike.position, { z: here }, { type: 'tween', duration: 4.2, ease: [0.25, 0.55, 0.4, 1] });
+      await jump(s, bike, 0.25);
+    }
+    first = false;
     await s.wait(3.6);
     s.go(pace, { n: 1 }, { type: 'tween', duration: 0.6 });
     await s.go(bike.position, { z: here + 14 }, { type: 'tween', duration: 1.7, ease: [0.6, 0, 1, 1] });
@@ -683,17 +698,16 @@ function morning(s) {
 function rush(s) {
   const street = s.get('street');
   const long = s.about.loop;
-  const more = [-1, 1].map((k) => { const c = street.clone(); s.scene.add(c); return { c, k }; });
+  const more = [-1, 1].map(() => { const c = street.clone(); s.scene.add(c); return c; });
   const bike = s.get('scooter');
-  const cars = [['bus', 3.1], ['taxi', 4.4], ['van', -12], ['tempo', -10.5], ['truck', -13], ['micro', -14.5]].map(([n, pace]) => ({ o: s.get(n), pace, x: s.get(n).position.x }));
-  for (const { o } of cars) s.shadow(o, 5.4, 2.4);
+  const cars = [['bus', 3.1, 10.8], ['taxi', 4.4, 4.6], ['van', -12, 5.2], ['tempo', -10.5, 4.5], ['truck', -13, 8.9], ['micro', -14.5, 5.8]].map(([n, pace, size]) => ({ o: s.get(n), pace, size, x: s.get(n).position.x }));
+  for (const { o, size } of cars) s.shadow(o, size, size > 8 ? 3.5 : 2.5);
   s.shadow(bike, 3, 1.3);
   let way = 0;
   let pace = 8;
   s.tick((t, dt, gone) => {
     way = (way + dt * pace) % long;
-    street.position.x = -way;
-    for (const { c, k } of more) c.position.x = k * long - way;
+    lay(street, more, long, way);
     for (const c of cars) { c.x += dt * (c.pace - pace); c.o.position.x = ((((c.x + 26) % 52) + 52) % 52) - 26; c.o.position.y = abs(sin(t * 7 + c.pace)) * 0.02; }
     bike.position.y = abs(sin(t * 11)) * 0.035;
     bike.position.z += (0.35 * sin(t * 0.9) + 5.3 - bike.position.z) * min(1, dt * 3);

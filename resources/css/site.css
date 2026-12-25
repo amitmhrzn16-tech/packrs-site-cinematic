@@ -220,6 +220,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .page-top[data-scene=book] { --sky: #ddf3c0; }
 .page-top[data-scene=track] { --sky: #14234a; color: #fff; }
 .page-top[data-scene=track] .eyebrow { background: var(--sun); color: var(--ink); }
+.page-top[data-scene=track] :focus-visible { outline-color: var(--sun); }
 .page-top[data-scene=about] { --sky: #ffcfa6; }
 .page-top[data-scene=contact] { --sky: #bfe9e3; }
 .page-top[data-scene=online-business-delivery] { --sky: #e0d6ff; }
@@ -228,12 +229,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .page-top[data-scene=lost] { --sky: #d6e6fa; }
 .set { position: relative; z-index: 1; aspect-ratio: 5 / 4; margin: 4px calc(var(--side) * -1) 0; cursor: grab; touch-action: pan-y pinch-zoom; }
 .set:active { cursor: grabbing; }
-.set img { width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7% 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7% 93%, transparent); transition: opacity .35s; user-select: none; -webkit-user-drag: none; }
-.live { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .35s; pointer-events: none; -webkit-mask-image: linear-gradient(transparent calc(var(--set-top) - 26px), #000 calc(var(--set-top) + 34px)); mask-image: linear-gradient(transparent calc(var(--set-top) - 26px), #000 calc(var(--set-top) + 34px)); }
+.set img { width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7% 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7% 93%, transparent); user-select: none; -webkit-user-drag: none; }
+.live { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .15s; pointer-events: none; -webkit-mask-image: linear-gradient(transparent calc(var(--set-top) - 26px), #000 calc(var(--set-top) + 34px)); mask-image: linear-gradient(transparent calc(var(--set-top) - 26px), #000 calc(var(--set-top) + 34px)); }
 .playing .live { opacity: 1; }
-.playing .set img { opacity: 0; }
+.playing .set img { opacity: 0; transition: opacity .25s .15s; } /* the 3D is there before the picture goes */
 .page-top .pause { position: absolute; right: 12px; bottom: 12px; z-index: 3; border-radius: 14px; background: var(--ink); }
-.page-top::after { content: ''; position: absolute; inset: 0; z-index: 0; background: #40386f; mix-blend-mode: multiply; opacity: calc(var(--dusk, 0) * .8); pointer-events: none; }
+.page-top::after { content: ''; position: absolute; inset: 0; z-index: 0; background: #40386f; mix-blend-mode: multiply; opacity: calc(var(--dusk, 0) * .55); pointer-events: none; }
 @media (min-width: 860px) {
   .page-top { padding-top: 84px; }
   .page-top .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); gap: 20px; min-height: min(640px, 74vh); }
@@ -363,13 +364,14 @@ select.in { appearance: none; padding-right: 40px; background: #fff url("data:im
 .stage, .over { display: none; }
 .scenes { position: relative; z-index: 1; }
 .scene { position: relative; min-height: 100vh; min-height: 100svh; padding-bottom: 40px; scroll-margin-top: -96px; overflow: clip; color: var(--ink); }
-.scene.morning { --sky: #7ccbe9; }
-.scene.rush { --sky: #ffb050; }
-.scene.nepal { --sky: #ffd91a; }
-.scene.night { --sky: #14234a; }
-.scene.door { --sky: #0b1c3f; }
+.scene.morning { --sky: #7ccbe9; --low: #d9f0f7; }
+.scene.rush { --sky: #ffb050; --low: #ffe0ae; }
+.scene.nepal { --sky: #ffd91a; --low: #ffe768; }
+.scene.night { --sky: #14234a; --low: #1b2f62; }
+.scene.door { --sky: #0b1c3f; --low: #24417c; }
 .scene:is(.night, .door) { color: #fff; }
 .still, .still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.scene > .still { background: linear-gradient(var(--sky), var(--low) 80%); }
 .scene::after, .scrim { content: ''; position: absolute; inset: 0; background: var(--sky); -webkit-mask-image: linear-gradient(#000 26%, transparent 62%); mask-image: linear-gradient(#000 26%, transparent 62%); }
 .scrim { opacity: .82; }
 .say { position: relative; z-index: 1; display: grid; gap: 14px; align-content: start; justify-items: start; max-width: 1240px; margin-inline: auto; padding: 92px var(--side) 0; }
@@ -422,7 +424,15 @@ select.in { appearance: none; padding-right: 40px; background: #fff url("data:im
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .ride.on .scene { min-height: 130vh; min-height: 130svh; overflow: visible; scroll-margin-top: calc(-96px - 22vh); }
 .ride.on .scene > .still, .ride.on .scene::after { bottom: auto; height: 100vh; height: 100svh; }
-.ride.on .scene.live > .still, .ride.on .scene.live::after { display: none; }
+.ride.staged .scene::after { display: none; }
+/* The pictures are drawn by the 3D itself, and lie exactly where it draws (regionFor in ride.js). */
+.stage .still { height: 100vh; height: 100svh; bottom: auto; pointer-events: none; }
+@media (orientation: portrait) {
+  .ride.on .still img { top: calc(66vh - 118.46vw); top: calc(66svh - 118.46vw); bottom: auto; height: auto; }
+}
+@media (min-aspect-ratio: 5/3) {
+  .ride.on .still img { inset: 0 auto auto calc(70% - 155.56vh); left: calc(70% - 155.56svh); width: auto; max-width: none; }
+}
 .ride.on .say { position: sticky; top: 0; height: 100vh; height: 100svh; }
 .ride.can-tap { cursor: pointer; }
 .over { z-index: 2; pointer-events: none; }
@@ -437,6 +447,7 @@ select.in { appearance: none; padding-right: 40px; background: #fff url("data:im
 .pause[aria-pressed=true]::before { width: 0; height: 0; border: 8px solid transparent; border-left: 13px solid #fff; border-right: 0; }
 .over :focus-visible { outline-color: var(--sun); }
 @media (max-width: 760px) { .rail { bottom: 78px; } }
+@media (max-width: 350px) { .rail a { font-size: 12.5px; } }
 .pin-tag { position: absolute; left: 0; top: 0; min-width: 190px; padding: 12px 16px; border: 2px solid var(--ink); text-decoration: none; }
 .pin-tag b { font-size: 21px; }
 .pin-tag dl { margin: 4px 0 0; }
@@ -474,3 +485,4 @@ select.in { appearance: none; padding-right: 40px; background: #fff url("data:im
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
 @media print { .top, .thumb, .foot .word, .set, .live { display: none; } }
+@media (forced-colors: active) { .menu i, .menu i::before { background: ButtonText; } }
