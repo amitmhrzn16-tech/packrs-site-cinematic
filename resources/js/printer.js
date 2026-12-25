@@ -80,6 +80,7 @@ function stop() {
 /** Rips the strip off at the slot. It flies away the way it was pulled. */
 function tear(vx, vy) {
   if (!strip.length) return;
+  [vx, vy] = [vx, vy].map((v) => Math.max(-1100, Math.min(1100, v))); // a quick flick still shows the paper flying
   feed?.stop();
   feed = null;
   const old = part('.strip');
