@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Rate;
 use App\Models\TrackingSetting;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -14,7 +15,7 @@ use RuntimeException;
  */
 class ParcelTracker
 {
-    private const FIELDS = ['shop', 'step', 'status', 'partner', 'since', 'booked_on', 'why', 'until'];
+    private const FIELDS = ['shop', 'step', 'status', 'partner', 'since', 'booked_on', 'why', 'until', 'ncm_id', 'ncm_branch'];
 
     private const STEP_FIELDS = ['step', 'status', 'at', 'why', 'until'];
 
@@ -46,11 +47,34 @@ class ParcelTracker
             throw new RuntimeException('Parcel tracking answered with HTTP '.$res->status().'.');
         }
 
+        $parcels = array_values($res->json('parcels'));
+        $phones = $this->branchPhones(array_column($parcels, 'ncm_branch'));
+
         return [
             'read_at' => $res->json('read_at'),
             'parcels' => array_map(fn ($p) => self::only($p, self::FIELDS) + [
+                'ncm_phone' => $phones[self::place($p['ncm_branch'] ?? null)] ?? null,
                 'journey' => array_map(fn ($s) => self::only($s, self::STEP_FIELDS), array_values((array) ($p['journey'] ?? []))),
-            ], array_values($res->json('parcels'))),
+            ], $parcels),
         ];
+    }
+
+    private static function place(mixed $branch): string
+    {
+        return is_string($branch) ? mb_strtoupper(trim($branch)) : '';
+    }
+
+    /**
+     * Nepal Can Move's branches go by the names in our own rate list, which has
+     * the contact number of each, the one the Rates page shows.
+     *
+     * @return array<string, string>
+     */
+    private function branchPhones(array $branches): array
+    {
+        $names = array_values(array_unique(array_filter(array_map(self::place(...), $branches))));
+
+        return $names === [] ? [] : Rate::whereIn('to_location', $names)->whereNotNull('contact_number')
+            ->get(['to_location', 'contact_number'])->mapWithKeys(fn (Rate $r) => [self::place($r->to_location) => $r->contact_number])->all();
     }
 }

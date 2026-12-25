@@ -60,6 +60,22 @@ function add(parent, tag, text, cls) {
 
 const called = ({ status, step }) => status || (STEPS[step] || STEPS.with_us)[0];
 
+/** "ILAM BAZAR", as Nepal Can Move writes it, as "Ilam Bazar". */
+const place = (name) => name.toLowerCase().replace(/(^|[\s(-])\p{L}/gu, (c) => c.toUpperCase());
+
+/** Outside the valley Nepal Can Move carries it: its own number for the parcel, and the branch to call. */
+function ncm(li, p) {
+  if (!p.ncm_id) return;
+  const box = add(li, 'dl', '', 'ncm');
+  const row = (name, value) => { const r = add(box, 'div'); add(r, 'dt', name); return add(r, 'dd', value); };
+  row('NCM parcel ID', p.ncm_id);
+  if (!p.ncm_branch) return;
+  const at = row('NCM branch', place(p.ncm_branch));
+  if (!p.ncm_phone) return;
+  at.append(', ');
+  add(at, 'a', p.ncm_phone, 'link').href = `tel:+977${p.ncm_phone.replace(/\D/g, '').slice(-10)}`;
+}
+
 /** The reason in our words, and the new day when there is one. */
 const reason = ({ why, until }) => [WHY[why], until && `Moved to ${day(until)}.`].filter(Boolean).join(' ');
 
@@ -91,6 +107,7 @@ function show(answer, { parcels, read_at: readAt }) {
       if (!OVER.includes(now)) add(line, 'strong', 'Why it isn’t delivered yet: ');
       line.append(text);
     }
+    ncm(li, p);
     if (CALL.includes(p.step)) li.append($('track-call').content.cloneNode(true));
     if (p.journey?.length) journey(li, p.journey);
   }
