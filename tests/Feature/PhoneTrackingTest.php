@@ -48,14 +48,14 @@ class PhoneTrackingTest extends TestCase
     {
         $this->switchOn();
         Http::fake(['books.test/*' => Http::response(['read_at' => '2026-12-25T15:00:00Z', 'parcels' => [
-            ['shop' => 'Girliyapa', 'step' => 'with_rider', 'since' => '2026-12-25', 'booked_on' => '2026-12-24', 'why' => null, 'until' => null, 'customer' => 'Sita Secret',
-                'journey' => [['step' => 'no_answer', 'at' => '2026-12-24T14:00', 'why' => 'phone_off', 'until' => null, 'by' => 'Ram Rider', 'note' => ['x']]]],
+            ['shop' => 'Girliyapa', 'step' => 'with_rider', 'status' => 'Ready to Deliver', 'partner' => null, 'since' => '2026-12-25', 'booked_on' => '2026-12-24', 'why' => null, 'until' => null, 'customer' => 'Sita Secret',
+                'journey' => [['step' => 'no_answer', 'status' => 'Call Not Received', 'at' => '2026-12-24T14:00', 'why' => 'phone_off', 'until' => null, 'by' => 'Ram Rider', 'note' => ['x']]]],
         ]])]);
 
         $this->postJson('/api/v1/track/phone', ['phone' => '+977 98-1234 5678'])->assertOk()
             ->assertExactJson(['read_at' => '2026-12-25T15:00:00Z', 'parcels' => [
-                ['shop' => 'Girliyapa', 'step' => 'with_rider', 'since' => '2026-12-25', 'booked_on' => '2026-12-24', 'why' => null, 'until' => null,
-                    'journey' => [['step' => 'no_answer', 'at' => '2026-12-24T14:00', 'why' => 'phone_off', 'until' => null]]],
+                ['shop' => 'Girliyapa', 'step' => 'with_rider', 'status' => 'Ready to Deliver', 'partner' => null, 'since' => '2026-12-25', 'booked_on' => '2026-12-24', 'why' => null, 'until' => null,
+                    'journey' => [['step' => 'no_answer', 'status' => 'Call Not Received', 'at' => '2026-12-24T14:00', 'why' => 'phone_off', 'until' => null]]],
             ]]);
         Http::assertSent(fn ($r) => $r->url() === 'https://books.test/api/parcel-tracking'
             && $r->hasHeader('Authorization', 'Bearer '.self::KEY) && $r['phone'] === '9812345678');
