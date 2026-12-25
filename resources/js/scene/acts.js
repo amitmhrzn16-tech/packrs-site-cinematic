@@ -537,7 +537,7 @@ function about(s) {
   return { tap: () => { jump(s, s.get('scooter'), 0.6); up.n = 0; s.go(up, { n: 1 }, { type: 'tween', duration: 4, ease: 'easeOut' }); } };
 }
 
-/** Contact: tea, talk and a phone that rings. */
+/** Contact: a word at the support desk, and a phone that rings. */
 function contact(s) {
   const talk = kept(s.all('b'));
   const phone = s.get('phone');
