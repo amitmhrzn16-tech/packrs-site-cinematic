@@ -2,6 +2,7 @@
 import { DELIVERY_TERMS, DOC_MAX_KG, INTL_META, MAX_WEIGHT_KG, SURCHARGES, ZONES, calcIntlRate } from './lib/internationalRates.js';
 import { ECON_COUNTRIES, ECON_COUNTRY_GROUPS, ECON_MAX_KG, ECON_META, ECON_ROUTES, ECON_SLAB_MAX_KG, ECON_TERMS, calcEconomyRate } from './lib/economyRates.js';
 import { combo } from './combo.js';
+import { printable } from './estimate.js';
 
 const npr = (n) => `NPR ${Math.round(n).toLocaleString('en-IN')}`;
 const ROUTES = Object.keys(ECON_ROUTES).length;
@@ -16,6 +17,7 @@ export default function intl() {
   const [to, route, kg] = [$('intl-to'), $('intl-route'), $('intl-kg')];
   const chosen = { express: 'USA', economy: 'USA' };
   const level = () => form.elements.level.value;
+  let slip = null; // what the printer prints: the sum on the screen
 
   const facts = (list) => $('intl-facts').replaceChildren(...list.map(([k, v]) => {
     const box = document.createElement('div');
@@ -56,6 +58,13 @@ export default function intl() {
     $('intl-how').textContent = r.error ?? [what, billed, eco
       ? `Nepal customs ${npr(ECON_TERMS.nepalCustomsPerBoxNpr)}/box and TIA ${npr(ECON_TERMS.tiaPerKgNpr)}/kg are charged on top`
       : `Zone ${r.zone}`].join(' · ');
+    $('intl-print').hidden = Boolean(r.error);
+    slip = r.error ? null : {
+      meta: [['From', 'Kathmandu, Nepal'], ['To', country], ['Service', eco ? 'Economy' : `Express, ${kind.toLowerCase()}`], ...(eco ? [['Route', what]] : []), ['Weight', `${parseFloat(kg.value)} kg`]],
+      lines: [[r.mode === 'perkg' ? `${r.billedKg} kg x ${npr(r.perKg)}` : `Billed at the ${r.slab} kg slab`, npr(r.rate)]],
+      total: npr(r.rate),
+      notes: eco ? [`Charged on top: Nepal customs ${npr(ECON_TERMS.nepalCustomsPerBoxNpr)} a box and TIA ${npr(ECON_TERMS.tiaPerKgNpr)} a kg.`] : [`Above 10 kg, customs is ${npr(SURCHARGES.customsPerBoxAbove10kg)} a box on top.`],
+    };
     facts(eco
       ? [['Chargeable weight', `L×B×H ÷ ${ECON_TERMS.volumetricDivisor.toLocaleString('en-IN')}`], ['Nepal customs', `${npr(ECON_TERMS.nepalCustomsPerBoxNpr)}/box`], ['TIA charge', `${npr(ECON_TERMS.tiaPerKgNpr)}/kg`]]
       : [['Delivery time', DELIVERY_TERMS.deliveryTime], ['Packing', 'Free'], ['Customs above 10 kg', `${npr(SURCHARGES.customsPerBoxAbove10kg)}/box`]]);
@@ -83,6 +92,7 @@ export default function intl() {
 
   form.addEventListener('input', (e) => { if (e.target !== to) show(); });
   form.addEventListener('submit', (e) => e.preventDefault());
+  printable($('intl-print'), () => slip);
   $('intl-routes').textContent = `${ROUTES} routes · NPR`;
   routes();
   show();

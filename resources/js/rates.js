@@ -1,5 +1,6 @@
 // The rate calculator on /rates.
 import { combo } from './combo.js';
+import { printable } from './estimate.js';
 
 const API = '/api/v1';
 const $ = (id) => document.getElementById(id);
@@ -42,6 +43,7 @@ export function rates(roll) {
   const form = document.querySelector('#rates form');
   const [service, to, kg] = [$('rates-service'), $('rates-to'), $('rates-kg')];
   let rows = [];
+  let slip = null; // what the printer prints: the sum on the screen
 
   const mine = () => rows.filter((r) => r.service_type === service.value && r.active);
   const show = () => {
@@ -67,6 +69,7 @@ export function rates(roll) {
     const p = price(rate, kg.value);
     $('rates-result').hidden = !p;
     $('rates-ask').hidden = Boolean(rate);
+    slip = null;
     if (!p) return;
     roll($('rates-total'), rs(p.total));
     $('rates-base').textContent = rs(p.base);
@@ -76,6 +79,12 @@ export function rates(roll) {
     $('rates-extra').textContent = rs(p.extra);
     $('rates-how').hidden = Boolean(flat);
     if (!flat) $('rates-how').textContent = `Delivering to ${rate.to_location} as a ${service.selectedOptions[0].text.toLowerCase()}.`;
+    slip = {
+      meta: [['From', 'Chabahil, Kathmandu'], ...(flat ? [] : [['To', rate.to_location]]), ['Service', service.selectedOptions[0].text], ['Weight', `${Number(kg.value)} kg`]],
+      lines: [[`Base rate, up to ${p.baseKg} kg`, rs(p.base)], ...(p.extraKg ? [[`Extra ${p.extraKg} kg x ${rs(p.per)}`, rs(p.extra)]] : [])],
+      total: rs(p.total),
+      notes: [],
+    };
   };
 
   const find = (typed) => {
@@ -101,6 +110,8 @@ export function rates(roll) {
   kg.addEventListener('input', show);
   service.addEventListener('change', () => { if (!FLAT[service.value]) to.value = ''; show(); });
   form.addEventListener('submit', (e) => e.preventDefault());
+
+  printable($('rates-print'), () => slip);
 
   to.dataset.hint = to.placeholder;
   loadRates().then((data) => {

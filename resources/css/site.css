@@ -503,3 +503,52 @@ select.in { appearance: none; padding-right: 40px; background: #fff url("data:im
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
 @media print { .top, .thumb, .set, .live { display: none; } }
 @media (forced-colors: active) { .menu i, .menu i::before { background: ButtonText; } }
+
+/* The receipt printer that prints an estimate (printer.js). Everything is a multiple of --u. */
+.printer { --u: min((100vw - 32px) / 440, (100dvh - 150px) / 760); width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0 16px 16px; border: 0; overflow: hidden; background: radial-gradient(80% 70% at 50% 35%, #e9e6df, #dcd8cf 55%, #cdc8bd); color: #2b2a27; overscroll-behavior: contain; }
+.printer[open] { display: grid; grid-template-rows: 1fr auto auto; justify-items: center; align-items: end; gap: 10px; }
+.printer::backdrop { background: #cdc8bd; }
+.printer .desk { position: relative; width: calc(var(--u) * 440); height: calc(var(--u) * 760); }
+.printer .desk > *, .machine > * { position: absolute; }
+.printer .mouth, .printer .flight { left: calc(var(--u) * 30); width: calc(var(--u) * 380); top: calc(var(--u) * -3000); height: calc(var(--u) * 3570); pointer-events: none; }
+.printer .mouth { overflow: hidden; z-index: 1; }
+.printer .flight { z-index: 4; }
+.strip { position: absolute; bottom: 0; left: calc(var(--u) * 40); width: calc(var(--u) * 300); transform-origin: 50% 100%; box-shadow: 0 calc(var(--u) * 10) calc(var(--u) * 24) calc(var(--u) * -6) rgb(40 35 25 / .35); cursor: grab; touch-action: none; pointer-events: auto; }
+.strip:active { cursor: grabbing; }
+.strip:empty { visibility: hidden; }
+.strip.torn { pointer-events: none; --bite: calc(var(--u) * 12); -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--bite) 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--bite) 100%; }
+.piece { overflow: hidden; }
+.slip { padding: calc(var(--u, 1px) * 22) calc(var(--u, 1px) * 20) calc(var(--u, 1px) * 26); background: linear-gradient(90deg, #f1f0eb, #fdfdfa 6%, #fdfdfa 94%, #eeede8); color: #262624; font: 500 calc(var(--u, 1px) * 13)/1.5 ui-monospace, Menlo, Consolas, 'Courier New', monospace; }
+.slip hr { margin: calc(var(--u, 1px) * 9) 0; border: 0; border-top: 1px dashed rgb(42 42 42 / .5); }
+.slip .mid, .slip .shop, .slip .name, .slip .thanks { text-align: center; }
+.slip .shop { font-size: calc(var(--u, 1px) * 18); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.slip .name, .slip .thanks { font-weight: 700; text-transform: uppercase; }
+.slip .thanks { margin-top: calc(var(--u, 1px) * 12); letter-spacing: .2em; }
+.slip .row { display: flex; justify-content: space-between; gap: 12px; }
+.slip .row span { overflow-wrap: anywhere; }
+.slip .row span:last-child { flex: none; max-width: 62%; text-align: right; font-variant-numeric: tabular-nums; }
+.slip .big { margin-top: calc(var(--u, 1px) * 5); font-size: calc(var(--u, 1px) * 17); font-weight: 700; }
+.machine { z-index: 0; left: calc(var(--u) * 20); top: calc(var(--u) * 520); width: calc(var(--u) * 400); height: calc(var(--u) * 226); border-radius: calc(var(--u) * 40); background: linear-gradient(#f6f4ef, #ebe8e1 55%, #dedad1); box-shadow: inset 0 calc(var(--u) * 2) calc(var(--u) * 1) rgb(255 255 255 / .9), inset 0 calc(var(--u) * -6) calc(var(--u) * 10) rgb(120 110 95 / .18), calc(var(--u) * 10) calc(var(--u) * 26) calc(var(--u) * 40) calc(var(--u) * -8) rgb(60 50 40 / .4); }
+.machine .seam { left: 6%; right: 6%; top: calc(var(--u) * 86); height: calc(var(--u) * 2); background: rgb(120 110 95 / .25); }
+.machine .slot { left: calc(var(--u) * 32); right: calc(var(--u) * 32); top: calc(var(--u) * 43); height: calc(var(--u) * 14); border-radius: calc(var(--u) * 7); background: linear-gradient(#1b1a18, #3a3833); box-shadow: 0 calc(var(--u) * 1) 0 rgb(255 255 255 / .85); }
+.machine .lip { left: calc(var(--u) * 50); right: calc(var(--u) * 50); top: calc(var(--u) * 41); height: calc(var(--u) * 9); background: #fbfaf6; }
+.loaded .machine .lip { display: none; }
+.printer .teeth { z-index: 3; left: calc(var(--u) * 48); right: calc(var(--u) * 48); top: calc(var(--u) * 560); height: calc(var(--u) * 7); --bite: calc(var(--u) * 6); background: linear-gradient(#f4f5f7, #a9adb5 60%, #7c8089); -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--bite) 100%; mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--bite) 100%; }
+.machine .lamp { left: calc(var(--u) * 250); top: calc(var(--u) * 134); width: calc(var(--u) * 10); height: calc(var(--u) * 10); border-radius: 50%; background: #4fd27a; box-shadow: 0 0 calc(var(--u) * 7) rgb(79 210 122 / .8); }
+.printing .machine .lamp { background: #ffb340; box-shadow: 0 0 calc(var(--u) * 8) #ffb340; animation: lamp .5s infinite alternate; }
+@keyframes lamp { to { opacity: .35; } }
+.machine .press { left: calc(var(--u) * 296); top: calc(var(--u) * 100); width: calc(var(--u) * 78); height: calc(var(--u) * 78); padding: calc(var(--u) * 6); border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #2f2d29, #1a1917); box-shadow: 0 calc(var(--u) * 1) 0 rgb(255 255 255 / .9); cursor: pointer; }
+.press span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #ff8a7a, #e2301f 38%, #b9190f 75%, #9c140d); box-shadow: inset 0 calc(var(--u) * -3) calc(var(--u) * 5) rgb(80 0 0 / .45), 0 calc(var(--u) * 4) calc(var(--u) * 6) rgb(0 0 0 / .45); color: #fff; font-size: calc(var(--u) * 13); font-weight: 700; letter-spacing: .1em; text-shadow: 0 1px 1px rgb(100 0 0 / .8); }
+.press:active span { transform: translateY(calc(var(--u) * 2)) scale(.96); filter: brightness(.92); }
+.machine b { left: calc(var(--u) * 34); bottom: calc(var(--u) * 22); font-size: calc(var(--u) * 24); line-height: 1; font-weight: 800; letter-spacing: -.02em; }
+.say-so { font-size: 16px; text-align: center; }
+.acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.acts .btn { flex: none; }
+@media (max-width: 480px) { .acts .btn { padding-inline: 14px; } }
+@media (prefers-reduced-motion: reduce) { .printing .machine .lamp { animation: none; } }
+.sheet { display: none; }
+@media print {
+  .to-paper body > :not(.sheet) { display: none !important; }
+  .to-paper .sheet { display: block; --u: .3mm; width: 90mm; margin: 0 auto; }
+  .to-paper .slip { background: none; color: #000; }
+}
