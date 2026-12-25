@@ -360,6 +360,7 @@ select.in { appearance: none; padding-right: 40px; background: #fff url("data:im
 .calc dl div { display: flex; justify-content: space-between; gap: 16px; }
 .calc dd { margin: 0; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
 .calc .sum > div { display: grid; gap: 8px; }
+.calc .sum p:has(.btn) { margin-top: 8px; }
 .calc .where { font-size: 21px; font-weight: 700; }
 .note { padding: 14px 16px; border-radius: 12px; background: var(--sun-pale); }
 .note.bad { background: #ffe1da; }

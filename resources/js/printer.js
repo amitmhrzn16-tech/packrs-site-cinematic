@@ -139,6 +139,7 @@ function hold(s) {
 
 /** The estimate alone, on paper or as a PDF. */
 function onPaper() {
+  document.querySelector('.sheet')?.remove(); // a browser that never said it was done
   const sheet = el('div', 'sheet');
   sheet.append(paper(estimate));
   document.body.append(sheet);
