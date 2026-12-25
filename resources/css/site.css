@@ -356,7 +356,6 @@ select.in { appearance: none; padding-right: 40px; background: #fff url("data:im
 .foot li a:hover { color: #fff; text-decoration: underline; }
 .foot .cols ul { margin-top: 8px; }
 .foot .end { border-top: 1px solid #2b3c61; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding-block: 18px; font-size: 15px; color: #b9c4d8; }
-.foot .word { margin: 0 calc(var(--side) * -1) -.17em; font-size: 29.5vw; line-height: .74; font-weight: 800; font-stretch: 100%; letter-spacing: -.045em; text-align: center; white-space: nowrap; color: var(--sun); user-select: none; }
 
 /* Front page: five scenes. As pictures first; with `on`, one 3D stage stays still behind them. */
 .ride { display: grid; position: relative; background: var(--ink); touch-action: pan-y pinch-zoom; }
@@ -479,10 +478,8 @@ select.in { appearance: none; padding-right: 40px; background: #fff url("data:im
     @keyframes read { to { transform: scaleX(1); } }
     .map .road { animation: draw linear both; animation-timeline: view(); animation-range: entry 30% cover 45%; }
     @keyframes draw { from { stroke-dashoffset: 1; } }
-    .foot .word { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
-    @keyframes rise { from { transform: translateY(35%); } }
   }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
-@media print { .top, .thumb, .foot .word, .set, .live { display: none; } }
+@media print { .top, .thumb, .set, .live { display: none; } }
 @media (forced-colors: active) { .menu i, .menu i::before { background: ButtonText; } }

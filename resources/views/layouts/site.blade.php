@@ -83,7 +83,6 @@
                     <p>Kathmandu · Lalitpur · Bhaktapur</p>
                 </div>
             </div>
-            <div class="word" aria-hidden="true">PACKRS</div>
         </footer>
         <nav class="thumb" aria-label="Quick links" lang="en">
             <a href="tel:{{ $phone }}">Call</a>
