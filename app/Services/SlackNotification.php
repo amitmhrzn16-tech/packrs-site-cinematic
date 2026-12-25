@@ -90,7 +90,7 @@ class SlackNotification
                     'type' => 'context',
                     'elements' => [[
                         'type' => 'mrkdwn',
-                        'text' => "Submitted from `{$b->source}` · " . optional($b->created_at)->toDayDateTimeString(),
+                        'text' => "Submitted from `{$b->source}` · " . $b->created_at?->timezone('Asia/Kathmandu')->toDayDateTimeString(),
                     ]],
                 ],
             ],
