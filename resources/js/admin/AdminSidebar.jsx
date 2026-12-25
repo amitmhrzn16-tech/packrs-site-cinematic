@@ -1,6 +1,6 @@
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Inbox, FileText, Tags, Search, MessageSquare, LogOut, Globe, Users,
+  LayoutDashboard, Inbox, FileText, Tags, Search, MessageSquare, LogOut, Globe, Users, PackageSearch,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { adminApi, adminToken } from './api.js';
@@ -12,6 +12,7 @@ const ITEMS = [
   { to: '/admin/rates',    icon: Tags,     label: 'Rates' },
   { to: '/admin/seo',      icon: Search,   label: 'SEO' },
   { to: '/admin/slack',    icon: MessageSquare, label: 'Slack' },
+  { to: '/admin/tracking', icon: PackageSearch, label: 'Tracking' },
   { to: '/admin/users',    icon: Users,    label: 'Users' },
 ];
 

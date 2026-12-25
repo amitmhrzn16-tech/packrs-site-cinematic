@@ -92,6 +92,13 @@ export const adminApi = {
     test:   () => call('/slack/test', { method: 'POST' }),
   },
 
+  // Tracking by mobile number
+  tracking: {
+    show:   () => call('/tracking'),
+    update: (body) => call('/tracking', { method: 'PATCH', body }),
+    test:   () => call('/tracking/test', { method: 'POST' }),
+  },
+
   // Analytics
   analytics: {
     dashboard: () => call('/analytics/dashboard'),
