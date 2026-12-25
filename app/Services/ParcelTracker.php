@@ -14,7 +14,9 @@ use RuntimeException;
  */
 class ParcelTracker
 {
-    private const FIELDS = ['shop', 'step', 'since', 'booked_on'];
+    private const FIELDS = ['shop', 'step', 'since', 'booked_on', 'why', 'until'];
+
+    private const STEP_FIELDS = ['step', 'at', 'why', 'until'];
 
     /** "+977 98-1234 5678" and "९८१२३४५६७८" are the same number. Null when it can't be a mobile. */
     public static function phone(?string $typed): ?string
@@ -25,7 +27,13 @@ class ParcelTracker
         return preg_match('/^9\d{9}$/', $digits) ? $digits : null;
     }
 
-    /** @return array{read_at: ?string, parcels: list<array<string, ?string>>} */
+    /** Named one by one, and only plain text: nothing else can reach a visitor by accident. */
+    private static function only(mixed $from, array $fields): array
+    {
+        return array_filter(array_intersect_key((array) $from, array_flip($fields)), fn ($v) => $v === null || is_string($v));
+    }
+
+    /** @return array{read_at: ?string, parcels: list<array<string, mixed>>} */
     public function find(TrackingSetting $settings, string $phone): array
     {
         [$url, $query] = explode('?', (string) $settings->link, 2) + [1 => ''];
@@ -40,7 +48,9 @@ class ParcelTracker
 
         return [
             'read_at' => $res->json('read_at'),
-            'parcels' => array_map(fn ($p) => array_intersect_key((array) $p, array_flip(self::FIELDS)), array_values($res->json('parcels'))),
+            'parcels' => array_map(fn ($p) => self::only($p, self::FIELDS) + [
+                'journey' => array_map(fn ($s) => self::only($s, self::STEP_FIELDS), array_values((array) ($p['journey'] ?? []))),
+            ], array_values($res->json('parcels'))),
         ];
     }
 }

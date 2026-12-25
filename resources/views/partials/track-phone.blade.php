@@ -7,7 +7,7 @@
         <button class="btn" type="submit" disabled>Find my parcel</button>
     </form>
     <div id="track-answer" role="status" tabindex="-1"></div>
-    <p class="small">You see the shop and where the parcel is. We never show names, addresses or COD here.</p>
+    <p class="small">You see the shop and each step of the parcel. We never show names, addresses or COD here.</p>
     <template id="track-none"><p><b>No parcel found with this number.</b> Check that it's the number you gave the shop. If it is, call <a class="link" href="tel:{{ config('seo.phone') }}">{{ config('seo.phone_display') }}</a>.</p></template>
     <template id="track-call"><a class="link" href="tel:{{ config('seo.phone') }}">Call {{ config('seo.phone_display') }}</a></template>
 </div>
