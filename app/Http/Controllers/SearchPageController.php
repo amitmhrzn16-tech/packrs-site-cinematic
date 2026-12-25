@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Support\PageMeta;
 use App\Support\RateCard;
 use App\Support\SiteText;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 
 /**
@@ -28,7 +29,7 @@ class SearchPageController extends Controller
 
     public function __construct(private PageMeta $pages, private RateCard $rates, private SiteText $text) {}
 
-    public function app(string $any = ''): Response
+    public function app(string $any = ''): Response|RedirectResponse
     {
         $path = '/'.trim($any, '/');
 
@@ -37,6 +38,9 @@ class SearchPageController extends Controller
         }
 
         $page = $this->pages->find($path);
+        if (! $page && $new = $this->oldLink($path)) {
+            return redirect($new, 301);
+        }
         abort_unless($page, 404);
 
         if (str_starts_with($path, '/services/')) {
@@ -55,6 +59,18 @@ class SearchPageController extends Controller
             'cities' => $this->rates->cities(),
             'count' => $this->rates->destinationCount(),
         ]);
+    }
+
+    /** Where an address of the old site lives now, if it has a match. */
+    private function oldLink(string $path): ?string
+    {
+        foreach (config('old_links') as $old => $new) {
+            if ($path === $old || (str_ends_with($old, '/*') && str_starts_with($path, substr($old, 0, -1)))) {
+                return $new;
+            }
+        }
+
+        return null;
     }
 
     public function deliveryIndex(): Response
