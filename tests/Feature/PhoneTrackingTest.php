@@ -50,14 +50,14 @@ class PhoneTrackingTest extends TestCase
         $this->switchOn();
         Rate::create(['to_location' => 'ILAM BAZAR', 'service_type' => 'express_home', 'base_rate' => 200, 'contact_number' => '9701000001']);
         Http::fake(['books.test/*' => Http::response(['read_at' => '2026-12-25T15:00:00Z', 'parcels' => [
-            ['shop' => 'Girliyapa', 'step' => 'with_rider', 'status' => 'Ready to Deliver', 'partner' => null, 'since' => '2026-12-25', 'booked_on' => '2026-12-24', 'why' => null, 'until' => null, 'ncm_id' => '29681764', 'ncm_branch' => 'Ilam Bazar ', 'customer' => 'Sita Secret',
+            ['shop' => 'Girliyapa', 'step' => 'with_rider', 'status' => 'Ready to Deliver', 'partner' => null, 'since' => '2026-12-25', 'booked_on' => '2026-12-24', 'why' => null, 'until' => null, 'ncm_id' => '29681764', 'ncm_branch' => 'Ilam Bazar ', 'ncm_status' => 'Delivered', 'ncm_on' => '2026-12-25', 'customer' => 'Sita Secret',
                 'journey' => [['step' => 'no_answer', 'status' => 'Call Not Received', 'at' => '2026-12-24T14:00', 'why' => 'phone_off', 'until' => null, 'by' => 'Ram Rider', 'note' => ['x']]]],
         ]])]);
 
         $this->postJson('/api/v1/track/phone', ['phone' => '+977 98-1234 5678'])->assertOk()
             ->assertExactJson(['read_at' => '2026-12-25T15:00:00Z', 'parcels' => [
                 ['shop' => 'Girliyapa', 'step' => 'with_rider', 'status' => 'Ready to Deliver', 'partner' => null, 'since' => '2026-12-25', 'booked_on' => '2026-12-24', 'why' => null, 'until' => null,
-                    'ncm_id' => '29681764', 'ncm_branch' => 'Ilam Bazar ', 'ncm_phone' => '9701000001',
+                    'ncm_id' => '29681764', 'ncm_branch' => 'Ilam Bazar ', 'ncm_status' => 'Delivered', 'ncm_on' => '2026-12-25', 'ncm_phone' => '9701000001',
                     'journey' => [['step' => 'no_answer', 'status' => 'Call Not Received', 'at' => '2026-12-24T14:00', 'why' => 'phone_off', 'until' => null]]],
             ]]);
         Http::assertSent(fn ($r) => $r->url() === 'https://books.test/api/parcel-tracking'
