@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\TrackingSetting;
 use App\Support\PageMeta;
 use App\Support\RateCard;
 use App\Support\SiteText;
@@ -58,6 +59,7 @@ class SearchPageController extends Controller
             't' => $this->text->for($page['slug']),
             'cities' => $this->rates->cities(),
             'count' => $this->rates->destinationCount(),
+            'byPhone' => $path === '/track' && TrackingSetting::current()->ready(),
         ]);
     }
 

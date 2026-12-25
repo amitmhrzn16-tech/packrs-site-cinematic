@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\DashboardSnapshotController;
 use App\Http\Controllers\Api\ShipmentController;
 use App\Http\Controllers\Api\V1\BookingController;
 use App\Http\Controllers\Api\V1\ForexController;
+use App\Http\Controllers\Api\V1\PhoneTrackingController;
 use App\Http\Controllers\Api\V1\PublicContentController;
 use App\Http\Controllers\Api\Admin\AuthController;
 use App\Http\Controllers\Api\Admin\BookingsController as AdminBookingsController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Api\Admin\RatesController as AdminRatesController;
 use App\Http\Controllers\Api\Admin\SiteContentController;
 use App\Http\Controllers\Api\Admin\SeoSettingsController;
 use App\Http\Controllers\Api\Admin\SlackSettingsController;
+use App\Http\Controllers\Api\Admin\TrackingSettingsController;
 use App\Http\Controllers\Api\Admin\AnalyticsController;
 use App\Http\Controllers\Api\Admin\UsersController;
 use App\Http\Controllers\Api\Admin\MediaController;
@@ -23,6 +25,7 @@ Route::get('/dashboard/snapshot', DashboardSnapshotController::class);
 Route::prefix('v1')->group(function () {
     Route::get('/stats', [ShipmentController::class, 'stats']);
     Route::get('/track/{trackingId}', [ShipmentController::class, 'track']);
+    Route::post('/track/phone', PhoneTrackingController::class)->middleware('throttle:track-phone');
     Route::get('/districts', [ShipmentController::class, 'districts']);
     Route::post('/ping', [ShipmentController::class, 'ping']);
     Route::post('/bookings', [BookingController::class, 'store']);
@@ -78,6 +81,11 @@ Route::prefix('admin')->group(function () {
         Route::get('/slack', [SlackSettingsController::class, 'show']);
         Route::patch('/slack', [SlackSettingsController::class, 'update']);
         Route::post('/slack/test', [SlackSettingsController::class, 'test']);
+
+        // Tracking by mobile number
+        Route::get('/tracking', [TrackingSettingsController::class, 'show']);
+        Route::patch('/tracking', [TrackingSettingsController::class, 'update']);
+        Route::post('/tracking/test', [TrackingSettingsController::class, 'test']);
 
         // Users
         Route::get('/users', [UsersController::class, 'index']);

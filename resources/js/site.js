@@ -2,6 +2,7 @@
 // phone menu, works out prices, sends the pickup form and adds the movement.
 import { motion } from './motion.js';
 import { rates } from './rates.js';
+import { track } from './track.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -83,6 +84,7 @@ function book() {
 export function page() {
   rates(roll);
   book();
+  track();
   if ($('intl')) import('./intl.js').then((m) => m.default()).catch(() => {}); // the price list below still reads
   motion();
 }
