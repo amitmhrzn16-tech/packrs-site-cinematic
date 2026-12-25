@@ -26,7 +26,7 @@
         <h2>Heavier than 2 kg</h2>
         @php $p = $cities->firstWhere('slug', 'pokhara'); @endphp
         @if ($p)
-            <p>Each extra kg costs half of that destination's price. A 5 kg parcel to Pokhara, collected at the branch, comes to Rs {{ number_format($p['branch_rate']) }} plus 3 × Rs {{ number_format($p['branch_rate'] / 2) }}, which is Rs {{ number_format(collect($p['table'])->firstWhere('kg', 5)['branch']) }}.</p>
+            <p>Each extra kg costs that destination's price again. A 5 kg parcel to Pokhara, collected at the branch, comes to Rs {{ number_format($p['branch_rate']) }} plus 3 × Rs {{ number_format($p['branch_rate']) }}, which is Rs {{ number_format(collect($p['table'])->firstWhere('kg', 5)['branch']) }}.</p>
         @endif
         <p class="btns"><a class="btn" href="/book">Book a pickup</a><a class="btn line" href="/online-business-delivery">I run an online shop</a></p>
     </div>

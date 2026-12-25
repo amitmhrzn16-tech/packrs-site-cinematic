@@ -114,6 +114,17 @@ class PublicPagesTest extends TestCase
         $this->assertEquals([$city['branch_rate'], $city['home_rate'], $city['path']], [$pin['branch'], $pin['home'], $pin['path']]);
     }
 
+    public function test_the_words_and_the_prices_agree_on_extra_kilos(): void
+    {
+        $city = app(RateCard::class)->city('pokhara');
+        $table = collect($city['table'])->pluck('branch', 'kg');
+        $this->assertEquals($city['branch_rate'] * 4, $table[5]); // 2 kg, then 3 more at the full price
+        $this->get('/delivery')->assertSee('plus 3 × Rs '.number_format($city['branch_rate']).', which is Rs '.number_format($table[5]));
+        foreach (['/rates', '/delivery', '/ne'] as $path) {
+            $this->assertDoesNotMatchRegularExpression('~costs half|आधा लाग्छ~u', $this->get($path)->getContent(), $path);
+        }
+    }
+
     public function test_the_front_page_has_its_five_pictures(): void
     {
         foreach (range(1, 5) as $n) {
