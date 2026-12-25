@@ -119,8 +119,8 @@
         "h": "How courier charges are worked out",
         "list": [
           "Inside Kathmandu Valley: Rs 100 for up to 3 kg, then Rs 50 for each extra kg.",
-          "Outside the valley, picked up at the branch: one price per destination that covers up to 2 kg. Each extra kg costs half that price.",
-          "Outside the valley, delivered to the home: Rs 50 more than branch pickup for the first 2 kg. Each extra kg costs half the home delivery price.",
+          "Outside the valley, picked up at the branch: one price per destination that covers up to 2 kg. Each extra kg costs that same price again.",
+          "Outside the valley, delivered to the home: Rs 50 more than branch pickup for the first 2 kg. Each extra kg costs the home delivery price again.",
           "Part of a kg counts as a full kg."
         ]
       }
