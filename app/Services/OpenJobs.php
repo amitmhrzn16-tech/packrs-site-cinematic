@@ -105,9 +105,26 @@ class OpenJobs
             'identifier' => ['@type' => 'PropertyValue', 'name' => config('seo.name'), 'value' => (string) $job['id']],
             'datePosted' => $job['posted_on'],
             'validThrough' => $job['last_date'] ? $job['last_date'].'T23:59:59+05:45' : null,
+            'baseSalary' => self::pay($job),
             'hiringOrganization' => ['@type' => 'Organization', 'name' => config('seo.name'), 'sameAs' => config('seo.url').'/', 'logo' => config('seo.url').'/packrs-logo.png'],
-            'jobLocation' => ['@type' => 'Place', 'address' => ['@type' => 'PostalAddress', 'addressLocality' => $job['place'], 'addressCountry' => 'NP']],
+            'jobLocation' => ['@type' => 'Place', 'address' => array_filter(['@type' => 'PostalAddress', 'addressLocality' => $job['place'], 'addressRegion' => self::inValley($job) ? 'Bagmati Province' : null, 'addressCountry' => 'NP'])],
         ]);
+    }
+
+    /** The monthly pay, only when a line that starts with Salary or Pay names one amount. */
+    private static function pay(array $job): ?array
+    {
+        $line = collect(self::lines($job))->first(fn ($l) => preg_match('/^(salary|pay)\b/i', $l)) ?? '';
+        if (preg_match_all('/\d[\d,]*/', $line, $all) !== 1 || ! preg_match('/\b(?:Rs\.?|NPR)\s*(\d[\d,]*)\s*(?:a|per|\/)\s*month\b/i', $line, $m)) {
+            return null;
+        }
+
+        return ['@type' => 'MonetaryAmount', 'currency' => 'NPR', 'value' => ['@type' => 'QuantitativeValue', 'value' => (int) str_replace(',', '', $m[1]), 'unitText' => 'MONTH']];
+    }
+
+    private static function inValley(array $job): bool
+    {
+        return Str::contains($job['place'], ['Kathmandu', 'Lalitpur', 'Bhaktapur'], true);
     }
 
     /**

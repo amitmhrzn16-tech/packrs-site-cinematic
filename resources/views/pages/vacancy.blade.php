@@ -6,7 +6,7 @@
 @section('head')
     @include('partials.head', [
         'title' => "{$job['title']} Job in {$job['place']} | Packrs Courier",
-        'description' => Str::limit("Packrs Courier is hiring: {$job['title']} in {$job['place']}. ".($last ? "Apply online by $last. " : 'Apply online. ').implode(' ', $lines), 155),
+        'description' => Str::limit("{$job['title']} job in {$job['place']} at Packrs Courier. ".($last ? "Apply online by $last. " : 'Apply online. ').implode(' ', $lines), 155),
         'path' => $job['path'],
         'crumbs' => [['Home', '/'], ['Vacancies', '/vacancies'], [$job['title'], $job['path']]],
         'posting' => App\Services\OpenJobs::forSearch($job),

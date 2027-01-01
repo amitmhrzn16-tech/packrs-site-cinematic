@@ -14,7 +14,7 @@
         <ul class="pillars">
             @foreach ([1, 2, 3] as $i)<li data-rise data-tilt><p class="big">{{ $t["pillar_{$i}_title"] }}</p><p>{{ $t["pillar_{$i}_body"] }}</p></li>@endforeach
         </ul>
-        <p class="btns"><a class="btn" href="/contact">{{ $t['cta_label'] }}</a></p>
+        <p class="btns"><a class="btn" href="/contact">{{ $t['cta_label'] }}</a><a class="btn line" href="/vacancies">Jobs at Packrs Courier</a></p>
     </div>
 </section>
 @endsection
