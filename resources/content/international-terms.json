@@ -38,12 +38,12 @@
   "economy": [
     {
       "highlight": true,
-      "title": "Quoted and billed in NPR",
-      "desc": "Every Economy rate is in rupees, rounded up to the nearest NPR 10. No exchange-rate step between the quote and the invoice. Card effective 20 September 2026, valid until further notice."
+      "title": "Priced in rupees",
+      "desc": "Economy rates are effective 1 January 2027 and can change without notice."
     },
     {
       "title": "How the weight is priced",
-      "desc": "Up to 9.5 kg a shipment is billed at a flat price for the next 0.5 kg slab. From 10 kg it is billed per kilogram, on the weight rounded up to the next whole kilogram."
+      "desc": "From 1 to 5 kg there is one price for the whole parcel. Above 5 kg, the price per kg is multiplied by the weight. Part of a kg counts as a full kg."
     },
     {
       "title": "Volumetric weight",
@@ -51,31 +51,39 @@
     },
     {
       "title": "Nepal customs clearance & TIA",
-      "desc": "NPR 1,500 per box for customs clearance in Nepal, plus a TIA charge of NPR 12 per kg. Both apply to every shipment and are charged on top of the rate."
+      "desc": "NPR 1,500 per box for customs clearance in Nepal, or NPR 1,600 per box for Japan by JP Delivery, plus a TIA charge of NPR 10 per kg. Both are charged on top of the rate."
     },
     {
-      "title": "Remote area charge",
-      "desc": "EUR 600 on the DPD / UPS service to EU Zone A and B when the address falls outside the carrier's standard delivery area. Call us before you book if the destination looks rural — we confirm it with the carrier first."
+      "title": "Duty, tax and surcharges",
+      "desc": "Duty and tax in the destination country, remote area, oversize, fuel and other surcharges are extra. The non-food service to the USA and Canada includes duty and tax, with no fuel or other surcharge."
     },
     {
-      "title": "Bad address",
-      "desc": "EUR 50 if the delivery address is wrong or incomplete. Wooden box, where one is required: EUR 12 extra."
+      "title": "USA and Canada",
+      "desc": "Food is accepted on the food service, but no meat or dairy. The non-food service starts from 16 kg to the USA and from 5 kg to Canada."
     },
     {
       "title": "Weight limit per box",
-      "desc": "28 kg to the UK and all of Europe; 24 kg to the USA and Canada; 24 kg to Australia. Heavier consignments are split across boxes."
+      "desc": "28 kg to the UK and all of Europe; 24 kg to the USA and Canada; 22 kg to Australia; 25 kg to South Korea; 30 kg to Malaysia and the UAE. Heavier consignments are split across boxes."
     },
     {
-      "title": "Restricted & surcharged goods",
-      "desc": "Dry meat to UK and Europe: NPR 500 per kg extra. Shipments routed via Frankfurt, 25 kg up to 31 kg: USD 10 extra per shipment."
+      "title": "Ghee, oil and meat",
+      "desc": "Ghee or oil: NPR 550 per bottle extra. Meat: NPR 550 per kg extra where it is legally allowed. Meat isn't accepted to the USA, the EU, the UK or Malaysia."
     },
     {
-      "title": "Duty prepaid to North America",
-      "desc": "Every USA and Canada route prepays duty and tax. USA / Canada (DDP, FedEx) is priced from 0.5 kg; USA (DDP via JFK) from 5 kg and also takes food items; USA / Canada (DDP express) from 10 kg only."
+      "title": "Japan",
+      "desc": "Express Service: NPR 160 for each extra box, and remote area or redelivery is charged extra. JP Delivery: NPR 400 extra for medicine."
     },
     {
-      "title": "EU zones",
-      "desc": "Zone A: Germany, Austria, Belgium, Denmark, Czech Republic, Finland, France, Monaco, Luxembourg, Netherlands, Hungary, Italy, Poland, Romania, Slovakia, Slovenia, Ireland, Portugal, Spain, Estonia, Lithuania, Latvia, Sweden. Zone B: Bulgaria, Croatia, Greece."
+      "title": "Remote area charge",
+      "desc": "EUR 600 on the DPD / UPS service to Europe when the address falls outside the carrier's standard delivery area. Call us before you book if the destination looks rural — we confirm it with the carrier first."
+    },
+    {
+      "title": "Bad address",
+      "desc": "EUR 50 if the delivery address is wrong or incomplete. Wooden box, where one is required: EUR 12 extra. Shipments routed via Frankfurt, 25 kg up to 31 kg: USD 10 extra."
+    },
+    {
+      "title": "Not accepted",
+      "desc": "Prohibited and dangerous goods are not accepted."
     }
   ]
 }

@@ -30,7 +30,7 @@
                             <label><input type="radio" name="kind" value="Parcel" checked><span>Parcel <small>≤ 30 kg</small></span></label>
                         </div>
                     </fieldset>
-                    <div class="field" id="intl-route-box" hidden><label for="intl-route">Route</label><select class="in" id="intl-route"></select><p class="hint" id="intl-route-hint"></p></div>
+                    <div class="field" id="intl-route-box" hidden><label for="intl-route">Service</label><select class="in" id="intl-route"></select><p class="hint" id="intl-route-hint"></p></div>
                     <div class="field"><label for="intl-kg">Weight (kg)</label><input class="in num" id="intl-kg" type="number" inputmode="decimal" min="0.1" step="0.1" value="2" placeholder="e.g. 1.5"><p class="hint" id="intl-range">Range: 0.5 – 30 kg</p></div>
                 </div>
             </form>

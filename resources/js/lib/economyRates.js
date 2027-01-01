@@ -1,259 +1,437 @@
-// Economy (air-consolidator) international rate reference for Packrs Courier.
+// Economy international price list for Packrs Courier, in NPR.
 //
-// Companion to `internationalRates.js` (DHL Express). Same page, two service
-// levels: Express is DHL, Economy is the cheaper consolidator network. As of
-// the August 2026 card BOTH are priced in NPR — Economy no longer quotes in
-// USD, so there is no exchange-rate step between the quote and the invoice.
+// Companion to `internationalRates.js` (DHL Express): the same page, two service
+// levels. Every figure is the price a customer pays, exactly as the list of
+// 1 January 2027 prints it.
 //
-// Every figure below is the price a customer pays, rounded up to the nearest
-// NPR 10. Card effective 20 September 2026.
-//
-// Like the DHL module this is published-tariff reference data, NOT the
-// admin-editable domestic `rates` table.
-//
-// Things in the source card that look like typos here but are reproduced as
-// printed on the card:
-//
-//  1. Dubai gets CHEAPER at 5 kg (4,390) than at 4.5 kg (5,370), and again at
-//     6.5 kg (5,360) after 6 kg (5,400).
-//  2. Qatar 5.5 kg (7,710) is NPR 10 below Qatar 5 kg (7,720).
-//  3. USA / Canada (FedEx) 6 kg and 6.5 kg repeat the 5 kg and 5.5 kg prices,
-//     so 6 kg (9,710) is cheaper than 5.5 kg (10,230).
-//  4. Norway / Switzerland per-shipment slabs are identical to Cyprus / Malta
-//     (the per-kg bands differ). On the August card they were far cheaper.
-//  5. The per-kg bands skip 60 – 70.5 kg. A shipment landing in that gap is
-//     billed at the 70.5 – 99.5 kg rate.
-//
-// USA (DDP via JFK) has no price below 5 kg. From 5 to 9.5 kg the card prints
-// a per-kg rate, expanded here into flat slabs.
+// How the list prices a parcel:
+//  - 1 to 5 kg: one price for the whole parcel.
+//  - Above 5 kg: a price per kg times the weight. The bands start at 5, 10 and
+//    20 kg, or at the weight the terms name (16 kg for New Zealand and for the
+//    duty-paid service to the USA and Canada).
+//  - Part of a kg counts as a full kg.
 
 export const ECON_META = {
   service: 'Packrs Economy · Export from Nepal',
   currency: 'NPR',
-  effectiveFrom: '20 September 2026',
-  rounding: 'Rounded up to the nearest NPR 10',
+  effectiveFrom: '1 January 2027',
 };
 
-// Weight slabs, in kg. Below 10 kg a shipment is billed at the next slab up.
-export const ECON_SLABS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5];
-
-// From 10 kg the card switches to per-kg pricing. Tiers align 1:1 with
-// ECON_ROUTES.perKg. `max` is the highest billed weight the band covers; the
-// card's printed 60 – 70.5 kg gap is closed by letting the 99.5 band absorb it.
-export const ECON_TIERS = [
-  { label: '10 – 19 kg', max: 19 },
-  { label: '20 – 30 kg', max: 30 },
-  { label: '31 – 40 kg', max: 40 },
-  { label: '41 – 50 kg', max: 50 },
-  { label: '51 – 60 kg', max: 60 },
-  { label: '61 – 99.5 kg', max: 99.5 },
-  { label: '100 kg +', max: Infinity },
-];
-
+export const ECON_SLAB_MAX_KG = 5;
 export const ECON_MAX_KG = 500;
-export const ECON_SLAB_MAX_KG = 9.5;
-export const ECON_PER_KG_MIN_KG = 10;
 
-// 19 lanes. `rates` maps 1:1 onto ECON_SLABS, `perKg` onto ECON_TIERS. NPR.
-// `rates: null` means the lane has no per-shipment pricing at all and is only
-// quotable from 10 kg — that is how the card prints USA / Canada (DDP
-// express). A `null` inside `rates` means that slab is not priced; the lane is
-// quotable from its first priced slab.
+// `rates` holds the 1, 2, 3, 4 and 5 kg prices, or null when the service starts
+// heavier. `perKg` holds [from kg, price per kg]. `halfKg` is the only price of a
+// service that takes nothing heavier than 0.5 kg.
 export const ECON_ROUTES = {
-  USCAFDX: {
-    name: 'USA / Canada (DDP, FedEx)',
-    covers: 'United States, Canada — duty prepaid',
-    rates: [4200, 4990, 5900, 6690, 7220, 7740, 8260, 8660, 9180, 9710, 10230, 9710, 10230, 10890, 11410, 12070, 12850, 13110, 14160],
-    perKg: [1430, 1290, 1290, 1270, 1270, 1210, 1210],
+  ANDORRA: {
+    name: 'Andorra',
+    covers: 'UPS Saver',
+    rates: [9288, 10066, 10844, 11623, 12400],
+    perKg: [[5, 2481], [10, 1629], [20, 1322]],
   },
-  USCADDP: {
-    name: 'USA / Canada (DDP express)',
-    covers: 'United States, Canada — duty prepaid, from 10 kg',
+  AUS: {
+    name: 'Australia',
+    covers: 'Standard service',
+    rates: [2475, 3225, 3975, 4725, 5475],
+    perKg: [[5, 1095], [10, 922], [20, 836]],
+  },
+  AUSTRIA: {
+    name: 'Austria',
+    covers: 'DPD',
+    rates: [2867, 3644, 4422, 5331, 6108],
+    perKg: [[5, 1222], [10, 1022], [20, 903]],
+  },
+  BELGIUM: {
+    name: 'Belgium',
+    covers: 'UPS Standard',
+    rates: [2353, 3180, 4006, 4824, 5651],
+    perKg: [[5, 1130], [10, 970], [20, 882]],
+  },
+  BULGARIA: {
+    name: 'Bulgaria',
+    covers: 'UPS Standard',
+    rates: [2884, 3770, 4666, 5562, 6457],
+    perKg: [[5, 1291], [10, 1081], [20, 964]],
+  },
+  CAFOOD: {
+    name: 'Canada, food accepted',
+    covers: 'No meat or dairy, duty and tax extra, from 5 kg',
     rates: null,
-    perKg: [1490, 1300, 1300, 1300, 1300, 1300, 1300],
+    perKg: [[5, 2365], [10, 1540], [20, 1403]],
   },
-  USJFK: {
-    name: 'USA (DDP via JFK)',
-    covers: 'United States — duty prepaid, food items accepted, from 5 kg',
-    rates: [null, null, null, null, null, null, null, null, null, 12000, 13200, 14400, 15600, 16800, 18000, 19200, 20400, 21600, 22800],
-    perKg: [1620, 1380, 1380, 1380, 1380, 1380, 1370],
+  CADDP: {
+    name: 'Canada, non-food',
+    covers: 'Duty and tax included, from 5 kg',
+    rates: null,
+    perKg: [[5, 2228], [10, 1595], [16, 1289]],
   },
-  AUNF: {
-    name: 'Australia / NF',
-    covers: 'Australia, Norfolk Island',
-    rates: [3310, 3970, 4630, 5290, 5960, 6620, 7280, 7940, 8440, 9100, 9760, 10420, 11070, 11710, 12360, 13000, 13640, 14280, 14930],
-    perKg: [1010, 870, 870, 870, 870, 870, 870],
+  CANARYISLANDS: {
+    name: 'Canary Islands',
+    covers: 'UPS Saver',
+    rates: [9288, 10066, 10844, 11623, 12400],
+    perKg: [[5, 2481], [10, 1629], [20, 1322]],
   },
-  UK: {
-    name: 'UK',
-    covers: 'United Kingdom',
-    rates: [2320, 2820, 3310, 3640, 3970, 4470, 4960, 5290, 5790, 6450, 6780, 7110, 7610, 7940, 8270, 8600, 9100, 9430, 9760],
-    perKg: [750, 660, 660, 660, 660, 660, 660],
+  CEUTA: {
+    name: 'Ceuta',
+    covers: 'UPS Saver',
+    rates: [9288, 10066, 10844, 11623, 12400],
+    perKg: [[5, 2481], [10, 1629], [20, 1322]],
   },
-  EUA: {
-    name: 'EU Zone A',
-    covers: 'Western & Central Europe — 23 countries',
-    rates: [3810, 4300, 4960, 5460, 5790, 6290, 6780, 7440, 7940, 8440, 9100, 9590, 10250, 10580, 10910, 11580, 12070, 12400, 12730],
-    perKg: [1050, 910, 910, 910, 910, 910, 910],
+  CHANNELISLANDS: {
+    name: 'Channel Islands',
+    covers: 'UPS Saver',
+    rates: [9288, 10066, 10844, 11623, 12400],
+    perKg: [[5, 2481], [10, 1629], [20, 1322]],
   },
-  EUB: {
-    name: 'EU Zone B',
-    covers: 'Bulgaria, Croatia, Greece',
-    rates: [5130, 5460, 6120, 6620, 6950, 7440, 7940, 8600, 9100, 9590, 10250, 10750, 11410, 11740, 12070, 12730, 13230, 13560, 13890],
-    perKg: [1100, 920, 920, 920, 920, 920, 920],
+  CROATIA: {
+    name: 'Croatia',
+    covers: 'UPS Standard',
+    rates: [2884, 3770, 4666, 5562, 6457],
+    perKg: [[5, 1291], [10, 1081], [20, 964]],
   },
-  CYMT: {
-    name: 'Cyprus / Malta',
-    covers: 'Cyprus, Malta',
-    rates: [10120, 10390, 10660, 10930, 11200, 11760, 12330, 12890, 13450, 14020, 14580, 15140, 15710, 16270, 16830, 17390, 17960, 18520, 19080],
-    perKg: [1740, 1460, 1460, 1380, 1380, 1380, 1380],
+  CYPRUS: {
+    name: 'Cyprus',
+    covers: 'FedEx Economy',
+    rates: [8234, 8974, 9714, 10454, 11195],
+    perKg: [[5, 2239], [10, 1489], [20, 1293]],
   },
-  NOCH: {
-    name: 'Norway / Switzerland',
-    covers: 'Norway, Switzerland',
-    rates: [10120, 10390, 10660, 10930, 11200, 11760, 12330, 12890, 13450, 14020, 14580, 15140, 15710, 16270, 16830, 17390, 17960, 18520, 19080],
-    perKg: [1490, 1270, 1270, 1270, 1270, 1270, 1210],
+  CZECHREPUBLIC: {
+    name: 'Czech Republic',
+    covers: 'UPS Standard',
+    rates: [2727, 3583, 4430, 5287, 6142],
+    perKg: [[5, 1229], [10, 1041], [20, 932]],
   },
-  SIN: {
-    name: 'Singapore',
-    covers: 'Singapore',
-    rates: [1660, 2320, 2820, 3640, 3970, 4300, 5130, 5460, 5790, 6620, 6950, 7280, 8100, 8440, 8770, 9590, 9920, 10250, 11080],
-    perKg: [880, 690, 750, 720, 690, 690, 690],
+  DENMARK: {
+    name: 'Denmark',
+    covers: 'UPS Standard',
+    rates: [2757, 3612, 4459, 5315, 6172],
+    perKg: [[5, 1234], [10, 1044], [20, 931]],
   },
-  SAU: {
-    name: 'Saudi Arabia',
-    covers: 'Saudi Arabia',
-    rates: [2820, 3040, 3360, 3680, 4000, 4320, 4570, 4820, 5080, 5720, 5860, 6390, 6540, 7040, 7210, 7690, 7880, 8340, 8530],
-    perKg: [850, 700, 680, 650, 640, 640, 640],
+  ESTONIA: {
+    name: 'Estonia',
+    covers: 'UPS Standard',
+    rates: [2884, 3770, 4666, 5562, 6457],
+    perKg: [[5, 1291], [10, 1081], [20, 964]],
   },
-  KWI: {
-    name: 'Kuwait',
-    covers: 'Kuwait',
-    rates: [4570, 5760, 6300, 6850, 7400, 7950, 8500, 9040, 9590, 10140, 10690, 11230, 11780, 12330, 12880, 13420, 13970, 14520, 15070],
-    perKg: [830, 730, 680, 650, 640, 640, 640],
+  FINLAND: {
+    name: 'Finland',
+    covers: 'UPS Standard',
+    rates: [3012, 3869, 4725, 5581, 6437],
+    perKg: [[5, 1287], [10, 1075], [20, 958]],
   },
-  OMN: {
-    name: 'Oman',
-    covers: 'Oman',
-    rates: [2310, 2710, 3400, 4060, 4450, 4930, 5370, 5720, 5980, 6630, 6900, 7530, 7830, 8430, 8760, 9340, 9670, 10240, 10580],
-    perKg: [1040, 920, 810, 770, 730, 730, 730],
+  FRANCE: {
+    name: 'France',
+    covers: 'UPS Standard',
+    rates: [2757, 3612, 4479, 5355, 6222],
+    perKg: [[5, 1244], [10, 1044], [20, 931]],
+  },
+  GERMANY: {
+    name: 'Germany',
+    covers: 'DPD',
+    rates: [2352, 3130, 3907, 4685, 5463],
+    perKg: [[5, 1093], [10, 945], [20, 862]],
+  },
+  GREECE: {
+    name: 'Greece',
+    covers: 'UPS Standard',
+    rates: [2884, 3770, 4666, 5562, 6457],
+    perKg: [[5, 1291], [10, 1081], [20, 964]],
+  },
+  HUNGARY: {
+    name: 'Hungary',
+    covers: 'UPS Standard',
+    rates: [2884, 3770, 4666, 5562, 6457],
+    perKg: [[5, 1291], [10, 1081], [20, 964]],
+  },
+  IRELAND: {
+    name: 'Ireland',
+    covers: 'UPS Standard',
+    rates: [3012, 3869, 4725, 5581, 6437],
+    perKg: [[5, 1287], [10, 1075], [20, 958]],
+  },
+  ITALY: {
+    name: 'Italy',
+    covers: 'UPS Standard',
+    rates: [2757, 3612, 4459, 5315, 6172],
+    perKg: [[5, 1234], [10, 1044], [20, 931]],
+  },
+  JPNEXP: {
+    name: 'Japan, Express Service',
+    covers: 'Extra box NPR 160',
+    rates: [2930, 3619, 4308, 4996, 5685],
+    perKg: [[5, 1159], [10, 798], [20, 677]],
+  },
+  JPNJP: {
+    name: 'Japan, JP Delivery',
+    covers: 'Medicine NPR 400 extra',
+    rates: [2310, 3190, 3850, 4510, 5390],
+    perKg: [[5, 1078], [10, 880], [20, 715]],
+    customsPerBox: 1600,
+  },
+  LATVIA: {
+    name: 'Latvia',
+    covers: 'UPS Standard',
+    rates: [2884, 3770, 4666, 5562, 6457],
+    perKg: [[5, 1291], [10, 1081], [20, 964]],
+  },
+  LIECHTENSTEIN: {
+    name: 'Liechtenstein',
+    covers: 'DPD',
+    rates: [2567, 3345, 4123, 5050, 5828],
+    perKg: [[5, 1166], [10, 989], [20, 897]],
+  },
+  LITHUANIA: {
+    name: 'Lithuania',
+    covers: 'UPS Standard',
+    rates: [2884, 3770, 4666, 5562, 6457],
+    perKg: [[5, 1291], [10, 1081], [20, 964]],
+  },
+  LUXEMBOURG: {
+    name: 'Luxembourg',
+    covers: 'UPS Standard',
+    rates: [2353, 3180, 4006, 4824, 5651],
+    perKg: [[5, 1130], [10, 970], [20, 882]],
+  },
+  MYS: {
+    name: 'Malaysia',
+    covers: 'Standard service',
+    rates: [1648, 2119, 2589, 3060, 3531],
+    perKg: [[5, 706], [10, 530], [20, 441]],
+  },
+  MALTA: {
+    name: 'Malta',
+    covers: 'FedEx Economy',
+    rates: [8234, 8974, 9714, 10454, 11195],
+    perKg: [[5, 2239], [10, 1489], [20, 1293]],
+  },
+  MELILLA: {
+    name: 'Melilla',
+    covers: 'UPS Saver',
+    rates: [9288, 10066, 10844, 11623, 12400],
+    perKg: [[5, 2481], [10, 1629], [20, 1322]],
+  },
+  MONACO: {
+    name: 'Monaco',
+    covers: 'UPS Standard',
+    rates: [2757, 3612, 4459, 5315, 6172],
+    perKg: [[5, 1234], [10, 1044], [20, 931]],
+  },
+  NETHERLANDS: {
+    name: 'Netherlands',
+    covers: 'UPS Standard',
+    rates: [2284, 3121, 3997, 4833, 5710],
+    perKg: [[5, 1142], [10, 997], [20, 904]],
+  },
+  NZL: {
+    name: 'New Zealand',
+    covers: 'From 5 kg',
+    rates: null,
+    perKg: [[5, 1980], [10, 1375], [16, 1155]],
+  },
+  NORWAY: {
+    name: 'Norway',
+    covers: 'UPS Saver',
+    rates: [8712, 9490, 10267, 11045, 11823],
+    perKg: [[5, 2365], [10, 1571], [20, 1330]],
+  },
+  POLAND: {
+    name: 'Poland',
+    covers: 'UPS Standard',
+    rates: [2727, 3583, 4430, 5287, 6142],
+    perKg: [[5, 1229], [10, 1041], [20, 932]],
+  },
+  PORTUGAL: {
+    name: 'Portugal',
+    covers: 'UPS Standard',
+    rates: [3012, 3869, 4725, 5581, 6437],
+    perKg: [[5, 1287], [10, 1075], [20, 958]],
   },
   QAT: {
     name: 'Qatar',
-    covers: 'Qatar',
-    rates: [2520, 3400, 4370, 5170, 5970, 6580, 6800, 6990, 7170, 7720, 7710, 8410, 8480, 9130, 9220, 9840, 9970, 10560, 11180],
-    perKg: [990, 720, 720, 720, 720, 720, 720],
+    covers: 'Standard service',
+    rates: [3115, 4738, 6025, 6399, 7069],
+    perKg: [[5, 1414], [10, 990], [20, 715]],
   },
-  DXB: {
-    name: 'Dubai (UAE)',
-    covers: 'United Arab Emirates',
-    rates: [1510, 1640, 2070, 2510, 3140, 3770, 4170, 4770, 5370, 4390, 4950, 5400, 5360, 5770, 5880, 6270, 6520, 6900, 7150],
-    perKg: [500, 440, 420, 390, 390, 390, 390],
+  ROMANIA: {
+    name: 'Romania',
+    covers: 'UPS Standard',
+    rates: [2884, 3770, 4666, 5562, 6457],
+    perKg: [[5, 1291], [10, 1081], [20, 964]],
   },
-  UAEMY: {
-    name: 'UAE / Malaysia',
-    covers: 'United Arab Emirates, Malaysia',
-    rates: [3000, 3600, 4200, 4500, 4800, 5100, 5400, 5700, 6000, 6300, 6600, 6900, 7200, 7500, 7800, 8100, 8400, 8700, 9000],
-    perKg: [610, 550, 550, 550, 500, 440, 440],
+  SLOVAKIA: {
+    name: 'Slovakia',
+    covers: 'UPS Standard',
+    rates: [2884, 3770, 4666, 5562, 6457],
+    perKg: [[5, 1291], [10, 1081], [20, 964]],
+  },
+  SLOVENIA: {
+    name: 'Slovenia',
+    covers: 'UPS Standard',
+    rates: [2884, 3770, 4666, 5562, 6457],
+    perKg: [[5, 1291], [10, 1081], [20, 964]],
   },
   KOR: {
-    name: 'Korea',
-    covers: 'South Korea',
-    rates: [1800, 2040, 2400, 2760, 3000, 3360, 3720, 3960, 4320, 4680, 5040, 5400, 5640, 5880, 6120, 6420, 6720, 7080, 7440],
-    perKg: [770, 640, 640, 640, 640, 640, 640],
+    name: 'South Korea',
+    covers: 'Standard service',
+    rates: [2119, 2825, 3531, 4237, 4943],
+    perKg: [[5, 989], [10, 633], [20, 495]],
   },
-  JPN: {
-    name: 'Japan',
-    covers: 'Japan',
-    rates: [1800, 2280, 2760, 3240, 3720, 4080, 4320, 4920, 5400, 5880, 6360, 6840, 7560, 7920, 8400, 8880, 9360, 9840, 10200],
-    perKg: [880, 660, 660, 660, 660, 660, 660],
+  SPAIN: {
+    name: 'Spain',
+    covers: 'UPS Standard',
+    rates: [3012, 3869, 4725, 5581, 6437],
+    perKg: [[5, 1287], [10, 1075], [20, 958]],
   },
-  JPNDAP: {
-    name: 'Japan (express DAP)',
-    covers: 'Japan — duty payable on arrival',
-    rates: [2400, 3600, 4200, 4800, 5400, 6000, 6600, 7200, 7800, 8400, 9000, 9600, 10200, 10800, 11400, 12000, 12600, 13200, 13800],
-    perKg: [1050, 740, 740, 740, 660, 660, 660],
+  SWEDEN: {
+    name: 'Sweden',
+    covers: 'UPS Standard',
+    rates: [3012, 3869, 4725, 5581, 6437],
+    perKg: [[5, 1287], [10, 1075], [20, 958]],
+  },
+  SWITZERLAND: {
+    name: 'Switzerland',
+    covers: 'UPS Saver',
+    rates: [8712, 9490, 10267, 11045, 11823],
+    perKg: [[5, 2365], [10, 1571], [20, 1330]],
+  },
+  TURKEY: {
+    name: 'Turkey',
+    covers: 'UPS Saver',
+    rates: [9288, 10066, 10844, 11623, 12400],
+    perKg: [[5, 2481], [10, 1629], [20, 1322]],
+  },
+  UAE: {
+    name: 'United Arab Emirates',
+    covers: 'Standard service',
+    rates: [2200, 2640, 3080, 3520, 3850],
+    perKg: [[5, 770], [10, 495], [20, 413]],
+  },
+  USFOOD: {
+    name: 'USA, food accepted',
+    covers: 'No meat or dairy, duty and tax extra',
+    rates: [4983, 6206, 7437, 8705, 9977],
+    perKg: [[5, 1995], [10, 1595], [20, 1430]],
+  },
+  UK: {
+    name: 'United Kingdom',
+    covers: 'Standard service',
+    rates: [2575, 3333, 3983, 4560, 5136],
+    perKg: [[5, 1027], [10, 754], [20, 649]],
+  },
+  USDDP: {
+    name: 'USA, non-food',
+    covers: 'Duty and tax included, from 16 kg',
+    rates: null,
+    perKg: [[16, 1289]],
+  },
+  HKG: {
+    name: 'Hong Kong',
+    covers: 'One parcel of up to 0.5 kg',
+    rates: null,
+    perKg: [],
+    halfKg: 495,
   },
 };
 
-// Destination country -> available lanes, preferred lane first. Only the
-// destinations the September 2026 card actually prices are listed; anything not
-// here is quoted by hand rather than guessed from a neighbouring lane.
+// Destination country -> services, the usual one first. A country that isn't on
+// the list is quoted by hand.
 export const ECON_COUNTRY_GROUPS = [
   {
     group: 'Europe & UK',
     countries: {
-      Austria: ['EUA'], Belgium: ['EUA'], Bulgaria: ['EUB'], Croatia: ['EUB'],
-      Cyprus: ['CYMT'], 'Czech Republic': ['EUA'], Denmark: ['EUA'], Estonia: ['EUA'],
-      Finland: ['EUA'], France: ['EUA'], Germany: ['EUA'], Greece: ['EUB'],
-      Hungary: ['EUA'], Ireland: ['EUA'], Italy: ['EUA'], Latvia: ['EUA'],
-      Lithuania: ['EUA'], Luxembourg: ['EUA'], Malta: ['CYMT'], Monaco: ['EUA'],
-      Netherlands: ['EUA'], Norway: ['NOCH'], Poland: ['EUA'], Portugal: ['EUA'],
-      Romania: ['EUA'], Slovakia: ['EUA'], Slovenia: ['EUA'], Spain: ['EUA'],
-      Sweden: ['EUA'], Switzerland: ['NOCH'], 'United Kingdom': ['UK'],
+      Andorra: ['ANDORRA'],
+      Austria: ['AUSTRIA'],
+      Belgium: ['BELGIUM'],
+      Bulgaria: ['BULGARIA'],
+      'Canary Islands': ['CANARYISLANDS'],
+      Ceuta: ['CEUTA'],
+      'Channel Islands': ['CHANNELISLANDS'],
+      Croatia: ['CROATIA'],
+      Cyprus: ['CYPRUS'],
+      'Czech Republic': ['CZECHREPUBLIC'],
+      Denmark: ['DENMARK'],
+      Estonia: ['ESTONIA'],
+      Finland: ['FINLAND'],
+      France: ['FRANCE'],
+      Germany: ['GERMANY'],
+      Greece: ['GREECE'],
+      Hungary: ['HUNGARY'],
+      Ireland: ['IRELAND'],
+      Italy: ['ITALY'],
+      Latvia: ['LATVIA'],
+      Liechtenstein: ['LIECHTENSTEIN'],
+      Lithuania: ['LITHUANIA'],
+      Luxembourg: ['LUXEMBOURG'],
+      Malta: ['MALTA'],
+      Melilla: ['MELILLA'],
+      Monaco: ['MONACO'],
+      Netherlands: ['NETHERLANDS'],
+      Norway: ['NORWAY'],
+      Poland: ['POLAND'],
+      Portugal: ['PORTUGAL'],
+      Romania: ['ROMANIA'],
+      Slovakia: ['SLOVAKIA'],
+      Slovenia: ['SLOVENIA'],
+      Spain: ['SPAIN'],
+      Sweden: ['SWEDEN'],
+      Switzerland: ['SWITZERLAND'],
+      Turkey: ['TURKEY'],
+      'United Kingdom': ['UK'],
     },
   },
   {
     group: 'Asia & Middle East',
     countries: {
-      Japan: ['JPN', 'JPNDAP'], Kuwait: ['KWI'], Malaysia: ['UAEMY'], Oman: ['OMN'],
-      Qatar: ['QAT'], 'Saudi Arabia': ['SAU'], Singapore: ['SIN'], 'South Korea': ['KOR'],
-      'United Arab Emirates': ['DXB', 'UAEMY'],
+      'Hong Kong': ['HKG'],
+      Japan: ['JPNEXP', 'JPNJP'],
+      Malaysia: ['MYS'],
+      Qatar: ['QAT'],
+      'South Korea': ['KOR'],
+      'United Arab Emirates': ['UAE'],
     },
   },
   {
     group: 'Americas',
     countries: {
-      Canada: ['USCAFDX', 'USCADDP'], USA: ['USCAFDX', 'USCADDP', 'USJFK'],
+      Canada: ['CADDP', 'CAFOOD'],
+      USA: ['USFOOD', 'USDDP'],
     },
   },
   {
     group: 'Oceania',
     countries: {
-      Australia: ['AUNF'], 'Norfolk Island': ['AUNF'],
+      Australia: ['AUS'],
+      'New Zealand': ['NZL'],
     },
   },
 ];
 
 export const ECON_COUNTRIES = Object.assign({}, ...ECON_COUNTRY_GROUPS.map((g) => g.countries));
 
-// Zone definitions exactly as the card prints them. Kept separate from a lane's
-// `covers` blurb because that string has to fit inside a <select> option.
-export const ECON_ZONES = {
-  'EU Zone A': ['Germany', 'Austria', 'Belgium', 'Denmark', 'Czech Republic', 'Finland', 'France', 'Monaco', 'Luxembourg', 'Netherlands', 'Hungary', 'Italy', 'Poland', 'Romania', 'Slovakia', 'Slovenia', 'Ireland', 'Portugal', 'Spain', 'Estonia', 'Lithuania', 'Latvia', 'Sweden'],
-  'EU Zone B': ['Bulgaria', 'Croatia', 'Greece'],
-};
-
-// Surcharges, limits and terms, billed in the currency shown. The amounts are deliberately kept at the 01/08/2026 card
-// figures: the 20/09/2026 card prints lower ones, but only the freight rates
-// were taken from it.
+// Extras and limits. The page says the same in resources/content/international-terms.json.
 export const ECON_TERMS = {
   volumetricDivisor: 5000,
   nepalCustomsPerBoxNpr: 1500,
-  tiaPerKgNpr: 12,
-  // Printed as "EUR 600" on the card. Steep next to the EUR 50 bad-address fee,
-  // but reproduced as printed rather than assumed to be a typo.
+  jpDeliveryCustomsPerBoxNpr: 1600,
+  tiaPerKgNpr: 10,
+  meatPerKgNpr: 550,
+  gheePerBottleNpr: 550,
   remoteAreaEur: 600,
-  remoteAreaApplies: 'DPD / UPS service to EU Zone A and B',
   badAddressEur: 50,
   woodenBoxEur: 12,
-  dryMeatPerKgNpr: 500,
-  dryMeatApplies: 'UK and Europe',
   fraSurchargeUsd: 10,
-  fraSurchargeApplies: '25 kg up to 31 kg',
   weightLimitEuropeKg: 28,
   weightLimitUsCanadaKg: 24,
-  weightLimitAustraliaKg: 24,
-  validity: 'Until further notice',
+  weightLimitAustraliaKg: 22,
+  weightLimitKoreaKg: 25,
+  weightLimitUaeMalaysiaKg: 30,
 };
 
 /**
- * Mirror of the published Economy tariff arithmetic:
- *  - Up to 9.5 kg: billed at the next 0.5 kg slab, at a flat per-shipment price.
- *  - From 10 kg: per-kg pricing on the weight rounded up to the next whole kg
- *    (total = per-kg rate x billed kg, not a base + add-on).
- * Chargeable weight is the higher of actual and volumetric weight; the caller
- * passes whichever applies.
+ * The price of one shipment. Chargeable weight is the higher of actual and
+ * volumetric weight; the caller passes whichever applies. `better` is set when
+ * booking the next band's weight costs less than this weight does.
  */
 export function calcEconomyRate(country, weightKg, routeCode) {
   const routes = ECON_COUNTRIES[country];
@@ -261,36 +439,37 @@ export function calcEconomyRate(country, weightKg, routeCode) {
 
   const code = routes.includes(routeCode) ? routeCode : routes[0];
   const route = ECON_ROUTES[code];
-  if (!route) return { error: 'Select a route.' };
 
   const weight = Number(weightKg);
   if (!weight || weight <= 0) return { error: 'Enter a valid weight.' };
 
-  if (weight <= ECON_SLAB_MAX_KG) {
-    if (!route.rates) {
-      return { error: `${route.name} is priced from ${ECON_PER_KG_MIN_KG} kg. Pick another route for lighter shipments.` };
-    }
-    const idx = ECON_SLABS.findIndex((s) => s >= weight - 1e-9);
-    if (route.rates[idx] == null) {
-      const from = ECON_SLABS[route.rates.findIndex((r) => r != null)];
-      return { error: `${route.name} is priced from ${from} kg. Pick another route for lighter shipments.` };
-    }
-    return { rate: route.rates[idx], slab: ECON_SLABS[idx], route: code, mode: 'slab' };
+  if (route.halfKg) {
+    return weight <= 0.5
+      ? { rate: route.halfKg, slab: 0.5, route: code, mode: 'slab' }
+      : { error: `${route.name} is priced up to 0.5 kg. Call us for a heavier parcel.` };
   }
-
   if (weight > ECON_MAX_KG) {
     return { error: `Maximum supported weight is ${ECON_MAX_KG} kg. Please contact us for a custom quote.` };
   }
 
-  const billedKg = Math.ceil(weight);
-  const tierIdx = ECON_TIERS.findIndex((t) => billedKg <= t.max);
-  const perKg = route.perKg[tierIdx];
-  return {
-    rate: billedKg * perKg,
-    perKg,
-    billedKg,
-    tier: ECON_TIERS[tierIdx].label,
-    route: code,
-    mode: 'perkg',
+  const billedKg = Math.ceil(weight - 1e-9);
+  const cheaper = (rate) => {
+    const next = route.perKg
+      .filter(([from, perKg]) => from > billedKg && from * perKg < rate)
+      .sort((a, b) => a[0] * a[1] - b[0] * b[1])[0];
+    return next ? { kg: next[0], rate: next[0] * next[1] } : null;
   };
+
+  if (route.rates && billedKg <= ECON_SLAB_MAX_KG) {
+    const rate = route.rates[billedKg - 1];
+    return { rate, slab: billedKg, route: code, mode: 'slab', better: cheaper(rate) };
+  }
+
+  const start = route.perKg[0][0];
+  if (billedKg < start) {
+    const other = routes.some((c) => c !== code && ECON_ROUTES[c].rates) ? 'Pick the other service or call us' : 'Call us';
+    return { error: `${route.name} is priced from ${start} kg. ${other} for a lighter parcel.` };
+  }
+  const perKg = route.perKg.findLast(([from]) => from <= billedKg)[1];
+  return { rate: billedKg * perKg, perKg, billedKg, route: code, mode: 'perkg', better: cheaper(billedKg * perKg) };
 }
