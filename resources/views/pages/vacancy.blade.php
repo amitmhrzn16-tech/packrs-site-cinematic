@@ -29,7 +29,7 @@
                 @if ($job['posted_on'])<div><dt>Posted</dt><dd>{{ App\Services\OpenJobs::date($job['posted_on']) }}</dd></div>@endif
                 @if ($last)<div><dt>Last date to apply</dt><dd>{{ $last }}</dd></div>@endif
             </dl>
-            @if ($lines)<div class="prose lead after">@foreach ($lines as $l)<p>{{ $l }}</p>@endforeach</div>@endif
+            @if ($lines)<div class="prose lead after">{!! App\Services\OpenJobs::html($job) !!}</div>@endif
             <p class="btns after"><a class="btn" href="{{ $job['apply'] }}" rel="nofollow">Apply for this job</a><a class="btn line" href="tel:{{ config('seo.phone') }}">Call {{ config('seo.phone_display') }}</a></p>
             <p class="hint after">The form opens on onboarding.packrscourier.com.np, our hiring system. Your details go to the Packrs hiring team and are never shown on this website.</p>
         </div>

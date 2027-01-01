@@ -24,6 +24,8 @@ class OpenJobs
 
     private const AFTER_A_FAILURE = 120;
 
+    private const POINT = '/^[-•*]\s+/u';
+
     /** Null when the onboarding system has never answered, so "no jobs" is never said by mistake. */
     public function all(): ?Collection
     {
@@ -99,7 +101,7 @@ class OpenJobs
         return array_filter([
             '@type' => 'JobPosting',
             'title' => $job['title'],
-            'description' => collect(self::lines($job))->map(fn ($l) => '<p>'.e($l).'</p>')->implode(''),
+            'description' => self::html($job),
             'identifier' => ['@type' => 'PropertyValue', 'name' => config('seo.name'), 'value' => (string) $job['id']],
             'datePosted' => $job['posted_on'],
             'validThrough' => $job['last_date'] ? $job['last_date'].'T23:59:59+05:45' : null,
@@ -108,10 +110,35 @@ class OpenJobs
         ]);
     }
 
-    /** @return list<string> */
+    /**
+     * The details line by line, without the dashes and the headings over lists, for one-line summaries.
+     *
+     * @return list<string>
+     */
     public static function lines(array $job): array
     {
-        return array_values(array_filter(array_map(trim(...), preg_split('/\R+/u', $job['details']))));
+        return array_values(array_filter(
+            array_map(fn ($l) => trim(preg_replace(self::POINT, '', trim($l))), preg_split('/\R+/u', $job['details'])),
+            fn ($l) => $l !== '' && ! str_ends_with($l, ':'),
+        ));
+    }
+
+    /** The details as HR typed them, already escaped: a line that starts with a dash is a point in a list, one that ends with a colon is a heading over it. */
+    public static function html(array $job): string
+    {
+        $html = '';
+        foreach (preg_split('/\R+/u', $job['details']) as $line) {
+            $point = preg_match(self::POINT, trim($line));
+            $text = e(trim(preg_replace(self::POINT, '', trim($line))));
+            $html .= match (true) {
+                $text === '' => '',
+                (bool) $point => "<ul><li>$text</li></ul>",
+                str_ends_with($text, ':') => "<p><strong>$text</strong></p>",
+                default => "<p>$text</p>",
+            };
+        }
+
+        return str_replace('</ul><ul>', '', $html);
     }
 
     public static function date(?string $day): ?string

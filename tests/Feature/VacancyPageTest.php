@@ -115,4 +115,14 @@ class VacancyPageTest extends TestCase
         $this->get('/vacancies/delivery-rider-kathmandu-7')->assertStatus(503)->assertHeader('Retry-After');
         $this->get('/sitemap.xml')->assertOk()->assertSee('/vacancies</loc>', false);
     }
+
+    public function test_dashes_in_the_details_make_a_list(): void
+    {
+        $this->answer($this->job(['details' => "Rs 18,000 a month.\nWhat you need:\n- A licence\n- Know the roads <i>well</i>"]));
+
+        $list = '<p>Rs 18,000 a month.</p><p><strong>What you need:</strong></p><ul><li>A licence</li><li>Know the roads &lt;i&gt;well&lt;/i&gt;</li></ul>';
+        $this->get('/vacancies/delivery-rider-kathmandu-7')->assertOk()->assertSee($list, false);
+        $this->assertSame($list, $this->graph('/vacancies/delivery-rider-kathmandu-7')['JobPosting']['description']);
+        $this->get('/vacancies')->assertSee('Rs 18,000 a month. · A licence');
+    }
 }
