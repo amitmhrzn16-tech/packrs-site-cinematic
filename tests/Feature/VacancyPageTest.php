@@ -125,4 +125,18 @@ class VacancyPageTest extends TestCase
         $this->assertSame($list, $this->graph('/vacancies/delivery-rider-kathmandu-7')['JobPosting']['description']);
         $this->get('/vacancies')->assertSee('Rs 18,000 a month. · A licence');
     }
+
+    public function test_search_engines_get_the_pay_only_when_it_is_one_amount(): void
+    {
+        $path = '/vacancies/delivery-rider-kathmandu-7';
+        $this->answer($this->job(['details' => 'Salary: Rs 18,000 a month, with fuel.']));
+        $posting = $this->graph($path)['JobPosting'];
+        $this->assertSame(['@type' => 'MonetaryAmount', 'currency' => 'NPR', 'value' => ['@type' => 'QuantitativeValue', 'value' => 18000, 'unitText' => 'MONTH']], $posting['baseSalary']);
+        $this->assertSame('Bagmati Province', $posting['jobLocation']['address']['addressRegion']);
+
+        foreach (['Salary: Rs 18,000 to 25,000 a month.', 'Salary: 18,000', 'A bonus of Rs 500 a month.'] as $unclear) {
+            $this->answer($this->job(['details' => $unclear]));
+            $this->assertArrayNotHasKey('baseSalary', $this->graph($path)['JobPosting']);
+        }
+    }
 }
