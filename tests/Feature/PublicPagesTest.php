@@ -175,12 +175,13 @@ class PublicPagesTest extends TestCase
             'NPR '.$n('customsPerBoxAbove10kg').' per box', 'NPR '.$n('remoteArea').' extra', 'NPR '.$n('badAddressPerShipment').' per shipment',
             'NPR '.$n('overweightAbove70kg').' for', '÷ '.$n('volumetricDivisor'), 'NPR '.$n('nepalCustomsPerBoxNpr').' per box',
             'NPR '.$n('tiaPerKgNpr').' per kg', 'EUR '.$n('remoteAreaEur').' on', 'EUR '.$n('badAddressEur').' if', 'EUR '.$n('woodenBoxEur').' extra',
-            'NPR '.$n('dryMeatPerKgNpr').' per kg', 'USD '.$n('fraSurchargeUsd').' extra', $n('weightLimitEuropeKg').' kg to the UK',
+            'NPR '.$n('jpDeliveryCustomsPerBoxNpr').' per box', 'NPR '.$n('meatPerKgNpr').' per kg', 'NPR '.$n('gheePerBottleNpr').' per bottle', 'USD '.$n('fraSurchargeUsd').' extra', $n('weightLimitEuropeKg').' kg to the UK',
             $n('weightLimitUsCanadaKg').' kg to the USA', $n('weightLimitAustraliaKg').' kg to Australia',
+            $n('weightLimitKoreaKg').' kg to South Korea', $n('weightLimitUaeMalaysiaKg').' kg to Malaysia',
         ] as $said) {
             $this->assertStringContainsString($said, $html);
         }
-        foreach (['1 April 2026', '20 September 2026'] as $date) {
+        foreach (['1 April 2026', '1 January 2027'] as $date) {
             $this->assertStringContainsString("effectiveFrom: '$date'", $js);
             $this->assertStringContainsString($date, $html);
         }
