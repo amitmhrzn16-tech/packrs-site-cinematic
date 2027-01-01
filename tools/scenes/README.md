@@ -12,7 +12,7 @@ The pictures people see first (`public/scenes/*.webp`, `public/ride/*.webp`) mus
 
 - `kit.py`: the workshop. Loads models, bakes light into the points, writes the files.
 - `pack.py`: makes a `.glb` less than half the size. `resources/js/scene/model.js` reads it.
-- `services.py`: the services page and the five services. `places.py`: maps, roads, cities, prices, booking. `pages.py`: tracking, about, contact, shops, Nepali, privacy, not found. `home.py`: the front page.
+- `services.py`: the services page and the five services. `places.py`: maps, roads, cities, prices, booking. `pages.py`: tracking, about, contact, shops, Nepali, privacy, not found. `home.py`: the front page. `vacancies.py`: the vacancies page, put together without Blender from parts of the other scenes.
 - `art/`: outlines of countries and Nepal (Natural Earth, public domain), the font for signs (Anek, OFL), and drawings of our own.
 
 Two rules keep phones happy: under 50,000 triangles and under 1.5 MB a scene. A scene's groups (`van`, `p0`, `flapN` …) are the names `acts.js` moves, so change them in both places.

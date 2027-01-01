@@ -1,4 +1,4 @@
-{{-- Everything Google and link previews read. $title, $description, $path; optional $ogImage, $crumbs, $index, $languages, $faqs, $seo (the admin's SEO row) --}}
+{{-- Everything Google and link previews read. $title, $description, $path; optional $ogImage, $crumbs, $posting (a job), $index, $languages, $faqs, $seo (the admin's SEO row) --}}
 @php
     $seo = $seo ?? null;
     $url = $seo?->canonical_url ?: config('seo.url').($path === '/' ? '/' : $path);
@@ -37,6 +37,9 @@
                 '@type' => 'ListItem', 'position' => $i + 1, 'name' => $c[0], 'item' => config('seo.url').$c[1],
             ])->all(),
         ];
+    }
+    if (! empty($posting)) {
+        $graph[] = $posting;
     }
 @endphp
 <title>{{ $title }}</title>

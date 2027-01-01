@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\TrackingSetting;
+use App\Services\OpenJobs;
 use App\Support\PageMeta;
 use App\Support\RateCard;
 use App\Support\SiteText;
@@ -26,9 +27,10 @@ class SearchPageController extends Controller
         '/track' => 'track',
         '/about' => 'about',
         '/contact' => 'contact',
+        '/vacancies' => 'vacancies',
     ];
 
-    public function __construct(private PageMeta $pages, private RateCard $rates, private SiteText $text) {}
+    public function __construct(private PageMeta $pages, private RateCard $rates, private SiteText $text, private OpenJobs $jobs) {}
 
     public function app(string $any = ''): Response|RedirectResponse
     {
@@ -61,6 +63,7 @@ class SearchPageController extends Controller
             'count' => $this->rates->destinationCount(),
             // An extra: the page has to open even when this can't be read.
             'byPhone' => $path === '/track' && rescue(fn () => TrackingSetting::current()->ready(), false),
+            'jobs' => $path === '/vacancies' ? $this->jobs->all() : null,
         ]);
     }
 
@@ -105,6 +108,28 @@ class SearchPageController extends Controller
         ]);
     }
 
+    /** One job. A page of its own, because that is where Google wants to read about it. */
+    public function vacancy(string $job): Response|RedirectResponse
+    {
+        $found = $this->jobs->find($job);
+        if ($found && $found['path'] !== "/vacancies/$job") {
+            return redirect($found['path'], 301);
+        }
+        if (! $found) {
+            abort_unless(preg_match('/^[a-z0-9-]*\d$/', $job), 404);
+
+            // "Gone" makes Google drop a closed job soon. When we can't tell, it is asked to come back.
+            return $this->jobs->all() === null
+                ? response()->view('pages.vacancy-closed', ['sure' => false], 503)->header('Retry-After', '600')
+                : response()->view('pages.vacancy-closed', ['sure' => true], 410);
+        }
+
+        return response()->view('pages.vacancy', [
+            'job' => $found,
+            'others' => $this->jobs->all()->where('id', '!=', $found['id'])->values(),
+        ]);
+    }
+
     public function nepali(): Response
     {
         return response()->view('pages.nepali', [
@@ -118,7 +143,8 @@ class SearchPageController extends Controller
         $paths = collect(array_keys($this->pages->all()))
             ->filter(fn ($p) => $this->pages->find($p)['index'])
             ->merge(['/delivery', '/online-business-delivery', '/ne', '/privacy-policy'])
-            ->merge($this->rates->cities()->pluck('path'));
+            ->merge($this->rates->cities()->pluck('path'))
+            ->merge(rescue(fn () => $this->jobs->all()?->pluck('path'), null) ?? []);
 
         // The first line is added here because Blade reads "<?" in a view as PHP
         // on servers with short_open_tag switched on.

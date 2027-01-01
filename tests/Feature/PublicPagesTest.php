@@ -7,6 +7,7 @@ use App\Support\PageMeta;
 use App\Support\RateCard;
 use App\Support\SiteText;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class PublicPagesTest extends TestCase
@@ -17,6 +18,7 @@ class PublicPagesTest extends TestCase
     {
         parent::setUp();
         $this->withoutVite();
+        Http::fake(['*/api/open-jobs' => Http::response(['data' => []])]);
     }
 
     /** Every public address, city pages included. */

@@ -392,5 +392,46 @@
         "default": "E-commerce sellers, bulk senders, and recurring-delivery clients — email us for a tailored plan and volume-friendly pricing."
       }
     ]
+  },
+  "vacancies": {
+    "label": "Vacancies",
+    "fields": [
+      {
+        "key": "eyebrow",
+        "label": "Eyebrow",
+        "type": "text",
+        "default": "Vacancies"
+      },
+      {
+        "key": "title",
+        "label": "Page title",
+        "type": "text",
+        "default": "Work with Packrs Courier."
+      },
+      {
+        "key": "description",
+        "label": "Hero description",
+        "type": "text",
+        "default": "Jobs at a Kathmandu courier company. Pick one, fill in a short form on your phone, and it goes straight to our hiring team."
+      },
+      {
+        "key": "jobs_heading",
+        "label": "Heading over the jobs",
+        "type": "text",
+        "default": "Open now"
+      },
+      {
+        "key": "none_title",
+        "label": "When no job is open: title",
+        "type": "text",
+        "default": "No job is open today"
+      },
+      {
+        "key": "none_body",
+        "label": "When no job is open: text",
+        "type": "text",
+        "default": "New jobs show on this page as soon as we open them, so look again soon."
+      }
+    ]
   }
 }

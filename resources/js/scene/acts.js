@@ -568,6 +568,32 @@ function contact(s) {
   return { tap: ring };
 }
 
+/** Vacancies: notices on the board, and a scooter that waits for its rider. */
+function vacancies(s) {
+  const notes = kept(s.all('note'));
+  const [free, pin, rider] = [s.get('scooter'), s.get('pin'), s.get('rider')];
+  const y = pin.position.y;
+  const turn = pin.rotation.y;
+  s.shadow(free, 1.5, 2.9);
+  const call = () => jump(s, free, 0.55);
+  s.repeat(async () => {
+    await s.wait(1.6);
+    for (const n of notes) {
+      s.go(n.o.rotation, { x: [0, -0.5, 0, -0.14, 0] }, { type: 'tween', duration: 0.9 });
+      await s.wait(0.28);
+    }
+    await s.wait(1.2);
+    await call();
+  });
+  s.tick((t, dt, gone) => {
+    pin.position.y = y + abs(sin(t * 2.2)) * 0.35;
+    pin.rotation.y = turn + sin(t * 0.9) * 0.5;
+    rider.rotation.z = sin(t * 2.4) * 0.025;
+    s.view.yaw = sin(t * 0.24) * 0.08 + gone * 0.3;
+  });
+  return { tap: (name) => { const n = notes.find((k) => k.o.name === name); if (n) s.go(n.o.rotation, { x: [0, -0.9, 0, -0.3, 0] }, { type: 'tween', duration: 1 }); else call(); } };
+}
+
 /** Online shops: more orders every day, until the van comes. */
 function online(s) {
   const van = s.get('van');
@@ -737,5 +763,5 @@ function door(s) {
 export const acts = {
   morning, rush, door,
   services, 'same-day-delivery': sameDay, 'cash-on-delivery': cod, 'ecommerce-fulfillment': ecommerce, 'door-to-door-pickup': pickup, 'intra-valley-transport': valley,
-  coverage, delivery: hillRoad, city, rates, 'rates-international': international, book, track, about, contact, 'online-business-delivery': online, ne: temple, 'privacy-policy': safe, lost,
+  coverage, delivery: hillRoad, city, rates, 'rates-international': international, book, track, about, contact, vacancies, 'online-business-delivery': online, ne: temple, 'privacy-policy': safe, lost,
 };
