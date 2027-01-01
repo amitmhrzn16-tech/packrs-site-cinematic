@@ -252,6 +252,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .prose h2:first-child { margin-top: 0; }
 .guide h2 { font-size: clamp(21px, 2.2vw, 26px); margin-top: 36px; }
 .guide h2 + * { margin-top: 8px; }
+.guide .table th, .guide .table td { text-align: left; }
 .guide a { text-decoration: underline; text-underline-offset: 3px; }
 .prose ul li, .ticks li { position: relative; padding-left: 28px; }
 .prose ul li + li, .prose ol li + li, .ticks li + li { margin-top: 10px; }
