@@ -150,5 +150,32 @@
     "slug": "contact",
     "title": "Packrs Courier Contact Number & Office | Kathmandu",
     "description": "Call or email Packrs Courier in Kathmandu about a pickup, a delivery or a business account."
+  },
+  "/vacancies": {
+    "slug": "vacancies",
+    "title": "Job Vacancies at Packrs Courier | Courier Jobs in Kathmandu",
+    "description": "See the jobs open now at Packrs Courier in Kathmandu, such as delivery rider. Read the details and apply online from your phone.",
+    "faqs": [
+      {
+        "q": "How do I apply for a job at Packrs Courier?",
+        "a": "Open the job on this page and press Apply. A short form opens for that job. Fill in your name, phone number and the answers it asks for, and send it."
+      },
+      {
+        "q": "Do I need a motorbike licence to be a delivery rider?",
+        "a": "The delivery rider form asks whether you have a valid two-wheeler licence, whether you own a bike or scooter, and which area you would like to work in."
+      },
+      {
+        "q": "Where are the jobs?",
+        "a": "Each job shows its place. Packrs Courier works from Kathmandu and delivers in Kathmandu, Lalitpur and Bhaktapur every day."
+      },
+      {
+        "q": "Who sees my details?",
+        "a": "Your form goes to the Packrs hiring team. Your name, number and answers are never shown on this website."
+      },
+      {
+        "q": "There is no job for me today. What can I do?",
+        "a": "Look at this page again. New jobs show here as soon as we open them, and jobs that are filled or past their last date are taken off."
+      }
+    ]
   }
 }

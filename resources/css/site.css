@@ -223,6 +223,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .page-top[data-scene=track] :focus-visible { outline-color: var(--sun); }
 .page-top[data-scene=about] { --sky: #ffcfa6; }
 .page-top[data-scene=contact] { --sky: #bfe9e3; }
+.page-top[data-scene=vacancies] { --sky: #ffe9a8; }
 .page-top[data-scene=online-business-delivery] { --sky: #e0d6ff; }
 .page-top[data-scene=ne] { --sky: #ffd4aa; }
 .page-top[data-scene=privacy-policy] { --sky: #d2dcf1; }
@@ -314,6 +315,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .way strong { font-weight: 650; }
 .way time { color: var(--ink-soft); }
 .way span { flex-basis: 100%; color: var(--ink-soft); }
+
+/* Open jobs */
+.jobs { display: grid; gap: 16px; }
+@media (min-width: 800px) { .jobs:has(li + li) { grid-template-columns: 1fr 1fr; } }
+.jobs a { display: grid; gap: 12px; align-content: start; height: 100%; padding: clamp(22px, 3vw, 36px); border: 2px solid var(--ink); border-radius: var(--round); background: #fff; text-decoration: none; transition: background-color .2s; }
+.jobs a:hover { background: var(--sun-pale); }
+.jobs h3 { font-size: clamp(26px, 3vw, 38px); }
+.jobs .go { font-weight: 700; color: var(--teal-dark); }
+.jobs .go span { display: inline-block; transition: transform .25s; }
+.jobs a:hover .go span { transform: translateX(8px); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.facts span { padding: 6px 12px 5px; border-radius: 8px; background: var(--sun); font-weight: 650; line-height: 1.25; }
+.job-facts { margin: 0; border-top: 2px solid var(--ink); }
+.job-facts div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.job-facts dt { color: var(--ink-soft); }
+.job-facts dd { margin: 0; font-weight: 650; }
 
 .contact { display: grid; border-top: 2px solid var(--ink); }
 .contact > * { display: grid; gap: 2px 32px; padding: 24px 0; border-bottom: 1px solid var(--ink); text-decoration: none; }

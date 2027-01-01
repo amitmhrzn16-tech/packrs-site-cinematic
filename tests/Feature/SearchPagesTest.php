@@ -6,6 +6,7 @@ use App\Models\Rate;
 use App\Models\SeoSetting;
 use App\Support\PageMeta;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class SearchPagesTest extends TestCase
@@ -16,6 +17,7 @@ class SearchPagesTest extends TestCase
     {
         parent::setUp();
         $this->withoutVite();
+        Http::fake(['*/api/open-jobs' => Http::response(['data' => []])]);
     }
 
     public function test_every_page_has_its_own_title_description_and_heading_in_the_first_html(): void

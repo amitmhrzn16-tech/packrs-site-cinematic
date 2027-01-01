@@ -25,6 +25,7 @@
                     @foreach (config('site.nav') as $href => $label)
                         <a href="{{ $href }}" @if ($here === $href) aria-current="page" @elseif ($href === '/services' && str_starts_with($here, '/services/')) class="in-here" @endif>{{ $label }}</a>
                     @endforeach
+                    <a class="menu-only" href="/vacancies" @if ($here === '/vacancies') aria-current="page" @endif>Vacancies</a>
                     @if (! $page)<a class="menu-only" href="/online-business-delivery">Online shops</a>@endif
                 </nav>
                 <a class="tel" href="tel:{{ $phone }}">{{ config('seo.phone_display') }}</a>
@@ -74,6 +75,7 @@
                             <li><a href="/book">Book Pickup</a></li>
                             <li><a href="/track">Track Shipment</a></li>
                             <li><a href="/contact">Contact</a></li>
+                            <li><a href="/vacancies">Vacancies</a></li>
                             <li><a href="/privacy-policy">Privacy Policy</a></li>
                         </ul>
                     </div>

@@ -38,6 +38,12 @@ return [
     '/team' => '/about',
     '/quote' => '/rates',
 
+    // Other words people type for the vacancy page.
+    '/vacancy' => '/vacancies',
+    '/career' => '/vacancies',
+    '/careers' => '/vacancies',
+    '/jobs' => '/vacancies',
+
     '/blog' => '/services',
     '/author/packrs' => '/services',
     '/author/packrs/*' => '/services',

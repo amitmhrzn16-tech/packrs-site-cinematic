@@ -103,4 +103,21 @@ return [
         'token' => env('DASHBOARD_TOKEN'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Onboarding system
+    |--------------------------------------------------------------------------
+    |
+    | HR posts and closes jobs there, and applicants fill in their form there.
+    | /vacancies reads its public list of open jobs. It can hold jobs of other
+    | companies in the group; only names that start with one of `companies`
+    | (in small letters) show on this site.
+    |
+    */
+
+    'onboarding' => [
+        'url' => env('ONBOARDING_URL', 'https://onboarding.packrscourier.com.np'),
+        'companies' => ['packrs', 'kumari express'],
+    ],
+
 ];
