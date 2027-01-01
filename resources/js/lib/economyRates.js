@@ -5,21 +5,14 @@
 // the August 2026 card BOTH are priced in NPR — Economy no longer quotes in
 // USD, so there is no exchange-rate step between the quote and the invoice.
 //
-// Source: consolidator rate list effective 20/09/2026 (Eagle Logistic Group,
-// Kathmandu). Every figure below is a SELLING rate:
-//
-//   * per-shipment slabs (0.5 – 9.5 kg): supplier cost + 20% margin
-//   * per-kg bands (10 kg and above):    supplier cost + 10% margin
-//
-// both rounded UP to the nearest NPR 10. Supplier cost rates are deliberately
-// not in this file. Surcharges are the supplier's own and are passed through
-// at cost — no margin is added to them.
+// Every figure below is the price a customer pays, rounded up to the nearest
+// NPR 10. Card effective 20 September 2026.
 //
 // Like the DHL module this is published-tariff reference data, NOT the
 // admin-editable domestic `rates` table.
 //
 // Things in the source card that look like typos here but are reproduced as
-// printed, because the cost sheet has the same shape:
+// printed on the card:
 //
 //  1. Dubai gets CHEAPER at 5 kg (4,390) than at 4.5 kg (5,370), and again at
 //     6.5 kg (5,360) after 6 kg (5,400).
@@ -32,15 +25,12 @@
 //     billed at the 70.5 – 99.5 kg rate.
 //
 // USA (DDP via JFK) has no price below 5 kg. From 5 to 9.5 kg the card prints
-// a per-kg rate (NPR 2,000/kg cost); it is expanded here into flat slabs of
-// slab weight x (cost + 20%), so it follows the same 20% rule as every other
-// sub-10 kg price.
+// a per-kg rate, expanded here into flat slabs.
 
 export const ECON_META = {
   service: 'Packrs Economy · Export from Nepal',
   currency: 'NPR',
   effectiveFrom: '20 September 2026',
-  markupApplied: '20% per shipment · 10% per kg',
   rounding: 'Rounded up to the nearest NPR 10',
 };
 
@@ -234,8 +224,7 @@ export const ECON_ZONES = {
   'EU Zone B': ['Bulgaria', 'Croatia', 'Greece'],
 };
 
-// Surcharges, limits and terms. These carry no margin and are billed in the
-// currency shown. The amounts are deliberately kept at the 01/08/2026 card
+// Surcharges, limits and terms, billed in the currency shown. The amounts are deliberately kept at the 01/08/2026 card
 // figures: the 20/09/2026 card prints lower ones, but only the freight rates
 // were taken from it.
 export const ECON_TERMS = {
@@ -243,8 +232,7 @@ export const ECON_TERMS = {
   nepalCustomsPerBoxNpr: 1500,
   tiaPerKgNpr: 12,
   // Printed as "EUR 600" on the card. Steep next to the EUR 50 bad-address fee,
-  // but reproduced as printed rather than assumed to be a typo — confirm with
-  // the supplier before quoting it to a customer.
+  // but reproduced as printed rather than assumed to be a typo.
   remoteAreaEur: 600,
   remoteAreaApplies: 'DPD / UPS service to EU Zone A and B',
   badAddressEur: 50,
