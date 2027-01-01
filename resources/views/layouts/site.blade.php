@@ -64,6 +64,7 @@
                             <li><a href="/rates/international">International Rates</a></li>
                             <li><a href="/delivery">Delivery by City</a></li>
                             <li><a href="/online-business-delivery">For Online Shops</a></li>
+                            <li><a href="/guides">Delivery Guides</a></li>
                             <li><a href="{{ $lang === 'ne' ? '/' : '/ne' }}" lang="{{ $lang === 'ne' ? 'en' : 'ne' }}">{{ $lang === 'ne' ? 'English' : 'नेपाली' }}</a></li>
                         </ul>
                     </div>

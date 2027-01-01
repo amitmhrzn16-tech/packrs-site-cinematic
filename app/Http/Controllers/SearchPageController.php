@@ -9,6 +9,7 @@ use App\Support\RateCard;
 use App\Support\SiteText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 
 /**
  * The public website. Every page is plain HTML, so Google and a slow phone both
@@ -130,6 +131,23 @@ class SearchPageController extends Controller
         ]);
     }
 
+    public function guides(): Response
+    {
+        return response()->view('pages.guides', ['guides' => config('guides')]);
+    }
+
+    public function guide(string $slug): Response
+    {
+        $guide = config('guides')[$slug] ?? abort(404);
+
+        return response()->view('pages.guide', [
+            'slug' => $slug,
+            'guide' => $guide,
+            'html' => Str::markdown(file_get_contents(resource_path("content/guides/$slug.md"))),
+            'others' => array_diff_key(config('guides'), [$slug => 0]),
+        ]);
+    }
+
     public function nepali(): Response
     {
         return response()->view('pages.nepali', [
@@ -142,7 +160,8 @@ class SearchPageController extends Controller
     {
         $paths = collect(array_keys($this->pages->all()))
             ->filter(fn ($p) => $this->pages->find($p)['index'])
-            ->merge(['/delivery', '/online-business-delivery', '/ne', '/privacy-policy'])
+            ->merge(['/delivery', '/online-business-delivery', '/ne', '/privacy-policy', '/guides'])
+            ->merge(array_map(fn ($slug) => "/guides/$slug", array_keys(config('guides'))))
             ->merge($this->rates->cities()->pluck('path'))
             ->merge(rescue(fn () => $this->jobs->all()?->pluck('path'), null) ?? []);
 

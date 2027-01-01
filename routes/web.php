@@ -10,6 +10,8 @@ Route::get('/delivery/kathmandu-to-{city}', [SearchPageController::class, 'deliv
 Route::get('/online-business-delivery', [SearchPageController::class, 'onlineBusiness']);
 Route::view('/privacy-policy', 'pages.privacy');
 Route::get('/vacancies/{job}', [SearchPageController::class, 'vacancy']);
+Route::get('/guides', [SearchPageController::class, 'guides']);
+Route::get('/guides/{slug}', [SearchPageController::class, 'guide']);
 Route::get('/ne', [SearchPageController::class, 'nepali']);
 
 // The other public pages, the React admin under /admin, or a real "not found".
