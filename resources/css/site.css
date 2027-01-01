@@ -250,6 +250,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .prose > * + * { margin-top: 16px; }
 .prose h2 { font-size: clamp(26px, 3vw, 36px); margin-top: 52px; }
 .prose h2:first-child { margin-top: 0; }
+.guide h2 { font-size: clamp(21px, 2.2vw, 26px); margin-top: 36px; }
+.guide h2 + * { margin-top: 8px; }
+.guide a { text-decoration: underline; text-underline-offset: 3px; }
 .prose ul li, .ticks li { position: relative; padding-left: 28px; }
 .prose ul li + li, .prose ol li + li, .ticks li + li { margin-top: 10px; }
 .prose ul li::before, .ticks li::before { content: ''; position: absolute; left: 0; top: .42em; width: 13px; height: 13px; background: var(--sun-deep); border-radius: 3px; }
