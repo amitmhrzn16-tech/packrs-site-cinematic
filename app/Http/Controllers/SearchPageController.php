@@ -131,6 +131,17 @@ class SearchPageController extends Controller
         ]);
     }
 
+    public function country(string $country): Response
+    {
+        $found = config('countries')[$country] ?? abort(404);
+
+        return response()->view('pages.country', [
+            'slug' => $country,
+            'country' => $found,
+            'html' => Str::markdown(file_get_contents(resource_path("content/international/$country.md"))),
+        ]);
+    }
+
     public function guides(): Response
     {
         return response()->view('pages.guides', ['guides' => config('guides')]);
@@ -162,6 +173,7 @@ class SearchPageController extends Controller
             ->filter(fn ($p) => $this->pages->find($p)['index'])
             ->merge(['/delivery', '/online-business-delivery', '/ne', '/privacy-policy', '/guides'])
             ->merge(array_map(fn ($slug) => "/guides/$slug", array_keys(config('guides'))))
+            ->merge(array_map(fn ($slug) => "/rates/international/$slug", array_keys(config('countries'))))
             ->merge($this->rates->cities()->pluck('path'))
             ->merge(rescue(fn () => $this->jobs->all()?->pluck('path'), null) ?? []);
 

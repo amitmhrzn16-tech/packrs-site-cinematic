@@ -270,6 +270,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .table th + td, .table th + th, .table td + td { text-align: right; font-variant-numeric: tabular-nums; }
 .table td { font-weight: 650; font-size: 18px; white-space: nowrap; }
 .table tbody tr:hover { background: var(--sun-pale); }
+.table.fit td { white-space: normal; }
+@media (max-width: 699px) { .table.fit th, .table.fit td { padding: 12px 4px; font-size: 15px; } .table.fit thead th { font-size: 13px; } }
 
 .areas { display: grid; gap: 14px; perspective: 1400px; }
 @media (min-width: 700px) { .areas { grid-template-columns: repeat(6, 1fr); } .areas > li { grid-column: span 2; } .areas > li:nth-child(-n+2) { grid-column: span 3; } }
