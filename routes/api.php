@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\DashboardSnapshotController;
 use App\Http\Controllers\Api\ShipmentController;
 use App\Http\Controllers\Api\V1\BookingController;
+use App\Http\Controllers\Api\V1\ChatController;
 use App\Http\Controllers\Api\V1\ForexController;
 use App\Http\Controllers\Api\V1\PhoneTrackingController;
 use App\Http\Controllers\Api\V1\PublicContentController;
@@ -29,6 +30,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/districts', [ShipmentController::class, 'districts']);
     Route::post('/ping', [ShipmentController::class, 'ping']);
     Route::post('/bookings', [BookingController::class, 'store']);
+    Route::post('/chat', ChatController::class)->middleware('throttle:20,1');
 
     // Public content + SEO reads (admin edits surface here without auth)
     Route::get('/content/{page}', [PublicContentController::class, 'content']);

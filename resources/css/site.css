@@ -580,3 +580,13 @@ select.in { appearance: none; padding-right: 40px; background: #fff url("data:im
   .to-paper .sheet { display: block; --u: .3mm; width: 90mm; margin: 0 auto; }
   .to-paper .slip { background: none; color: #000; }
 }
+
+/* The button of the chat in the corner. The chat itself is chat.js and chat.css, loaded on the first tap. */
+.chat-open {
+  position: fixed; right: 18px; bottom: 18px; z-index: 29; display: inline-flex; align-items: center; gap: 9px; min-height: 52px; padding: 0 20px;
+  border: 0; border-radius: 26px; background: var(--ink); color: #fff; font: inherit; font-weight: 650; cursor: pointer; box-shadow: 0 6px 20px rgb(7 22 49 / .28);
+}
+.chat-open[hidden] { display: none; }
+.chat-open svg { width: 22px; height: 22px; }
+@media (max-width: 760px) { .chat-open { right: 12px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); } }
+@media print { .chat-open { display: none; } }

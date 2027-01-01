@@ -89,5 +89,17 @@ export function page() {
   motion();
 }
 
+/** The chat in the corner. Its script loads on the first tap, or when a talk goes on from another page. */
+function chat() {
+  const button = $('chat-open');
+  if (!button) return;
+  const open = (focus) => import('./chat.js').then((m) => m.default(button, focus)).catch(() => { location.href = '/contact'; });
+  button.hidden = false;
+  let moved = true;
+  button.addEventListener('click', () => open(moved), { once: true });
+  try { if (sessionStorage.getItem('chat-open') === '1') { moved = false; button.click(); } } catch { /* storage is off: it opens on a tap */ }
+}
+
 menu();
+chat();
 page();

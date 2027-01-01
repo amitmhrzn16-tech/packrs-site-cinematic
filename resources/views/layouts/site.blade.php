@@ -91,5 +91,6 @@
             <a href="/track">Track</a>
             <a href="/book">Book Pickup</a>
         </nav>
+        @includeWhen(\App\Http\Controllers\Api\V1\ChatController::isOn(), 'partials.chat')
     </body>
 </html>
