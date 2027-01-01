@@ -62,7 +62,7 @@
 <section class="band same">
     <div class="wrap">
         <div class="head"><h2>Prices by country</h2></div>
-        <ul class="rows">@foreach (config('countries') as $slug => $c)<li data-rise><a href="/rates/international/{{ $slug }}"><span class="name">Nepal to {{ $c['name'] }}</span><span class="go" aria-hidden="true">→</span></a></li>@endforeach</ul>
+        <ul class="rows">@foreach (App\Support\Published::in('countries') as $slug => $c)<li data-rise><a href="/rates/international/{{ $slug }}"><span class="name">Nepal to {{ $c['name'] }}</span><span class="go" aria-hidden="true">→</span></a></li>@endforeach</ul>
     </div>
 </section>
 <section class="band same">
