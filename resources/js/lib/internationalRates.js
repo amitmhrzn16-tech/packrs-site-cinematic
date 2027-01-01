@@ -5,16 +5,13 @@
 // express zone/weight-slab tables, so international rates live here as a
 // static module that the /rates/international calculator reads directly.
 //
-// Source: Eagle Traders DHL rate sheet, cost rates effective 1 April 2026.
-// Every figure below is a SELLING rate — cost + 20% margin, rounded to the
-// nearest NPR 10. Supplier cost rates are deliberately not in this file.
-// All amounts are in NPR.
+// Every figure below is the price a customer pays, in NPR, rounded to the
+// nearest NPR 10. Card effective 1 April 2026.
 //
 // Two things in the source card that look like bugs here but aren't:
 //
 //  1. WPX 1.5 kg to Zone 7 is 12,030, not a round number like its neighbours.
-//     The cost sheet prints 10,022 where 10,200 would fit the curve. Left as
-//     printed rather than guessed at — worth confirming with the supplier.
+//     Left as printed on the card rather than guessed at.
 //
 //  2. An 11 kg parcel is cheaper than a 10.5 kg one in zones 1-6, by up to
 //     NPR 5,760. The per-kg band opens below where the slab table ends. That
@@ -23,8 +20,6 @@
 export const INTL_META = {
   service: 'DHL Express Nepal · Packrs Courier',
   currency: 'NPR',
-  markupApplied: '20%',
-  markupNote: 'All rates are selling rates: supplier cost plus 20% margin.',
   rounding: 'Nearest NPR 10',
   effectiveFrom: '1 April 2026',
 };
@@ -92,7 +87,7 @@ export const DOC_MAX_KG = 2;
 export const PARCEL_SLAB_MAX_KG = 10.5;
 export const MAX_WEIGHT_KG = 30;
 
-// Surcharges, quoted at the same margin as the rates above.
+// Surcharges, in NPR.
 export const SURCHARGES = {
   customsPerBoxAbove10kg: 1500,
   badAddressPerShipment: 3000,
