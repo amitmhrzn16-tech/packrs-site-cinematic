@@ -250,6 +250,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .prose > * + * { margin-top: 16px; }
 .prose h2 { font-size: clamp(26px, 3vw, 36px); margin-top: 52px; }
 .prose h2:first-child { margin-top: 0; }
+.guide h2 { font-size: clamp(21px, 2.2vw, 26px); margin-top: 36px; }
+.guide h2 + * { margin-top: 8px; }
+.guide .table th, .guide .table td { text-align: left; }
+.guide a { text-decoration: underline; text-underline-offset: 3px; }
 .prose ul li, .ticks li { position: relative; padding-left: 28px; }
 .prose ul li + li, .prose ol li + li, .ticks li + li { margin-top: 10px; }
 .prose ul li::before, .ticks li::before { content: ''; position: absolute; left: 0; top: .42em; width: 13px; height: 13px; background: var(--sun-deep); border-radius: 3px; }
@@ -267,6 +271,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .table th + td, .table th + th, .table td + td { text-align: right; font-variant-numeric: tabular-nums; }
 .table td { font-weight: 650; font-size: 18px; white-space: nowrap; }
 .table tbody tr:hover { background: var(--sun-pale); }
+.table.fit td { white-space: normal; }
+@media (max-width: 699px) { .table.fit th, .table.fit td { padding: 12px 4px; font-size: 15px; } .table.fit thead th { font-size: 13px; } }
 
 .areas { display: grid; gap: 14px; perspective: 1400px; }
 @media (min-width: 700px) { .areas { grid-template-columns: repeat(6, 1fr); } .areas > li { grid-column: span 2; } .areas > li:nth-child(-n+2) { grid-column: span 3; } }

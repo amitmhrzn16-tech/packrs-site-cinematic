@@ -60,6 +60,12 @@
 </section>
 @endforeach
 <section class="band same">
+    <div class="wrap">
+        <div class="head"><h2>Prices by country</h2></div>
+        <ul class="rows">@foreach (App\Support\Published::in('countries') as $slug => $c)<li data-rise><a href="/rates/international/{{ $slug }}"><span class="name">Nepal to {{ $c['name'] }}</span><span class="go" aria-hidden="true">→</span></a></li>@endforeach</ul>
+    </div>
+</section>
+<section class="band same">
     <div class="wrap"><div class="box on-ink" data-rise>
         <h3 class="h2">Shipping something unusual?</h3>
         <p class="lead soft">Oversized, fragile, or beyond the weight limits above — call us for a tailored quote before you book.</p>
