@@ -1,0 +1,38 @@
+/* The chat in the corner. site.css has its button and the colours. */
+.chat {
+  position: fixed; right: 18px; bottom: 18px; z-index: 40; display: grid; grid-template-rows: auto 1fr auto; width: min(380px, calc(100vw - 24px)); height: min(600px, calc(100dvh - 36px));
+  overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: #fff; color: var(--ink); box-shadow: 0 18px 50px rgb(7 22 49 / .3); font-size: 16px; line-height: 1.45;
+}
+.chat[hidden] { display: none; }
+.chat * { box-sizing: border-box; }
+.chat header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 8px 12px 18px; background: var(--sun); }
+.chat header b { display: block; font-size: 18px; line-height: 1.2; }
+.chat header small { font-size: 14px; }
+.chat .shut { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; font-size: 26px; line-height: 1; cursor: pointer; }
+.chat .shut:hover { background: rgb(7 22 49 / .1); }
+.chat .said { overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 16px; }
+.chat .said p { width: fit-content; max-width: 86%; margin: 0 0 9px; padding: 9px 14px; border-radius: 18px; white-space: pre-line; overflow-wrap: anywhere; }
+.chat .said .us { border-bottom-left-radius: 5px; background: #f1f3f7; }
+.chat .said .you { margin-left: auto; border-bottom-right-radius: 5px; background: var(--ink); color: #fff; }
+.chat .said .note { max-width: none; margin-inline: auto; padding: 2px 0; color: var(--ink-soft); font-size: 15px; text-align: center; }
+.chat .wait i { display: inline-block; width: 7px; height: 7px; margin: 0 2px; border-radius: 50%; background: var(--ink-soft); }
+.chat .taps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.chat .taps button { min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--ink); border-radius: 22px; background: #fff; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.chat .taps button:hover { background: var(--sun-pale); }
+.chat form { padding: 10px 12px 8px; border-top: 1px solid var(--line); }
+.chat form div { display: flex; gap: 8px; }
+.chat input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 1.5px solid #8a94a8; border-radius: 14px; background: #fff; color: inherit; font: inherit; }
+.chat form button { min-height: 48px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--ink); color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
+.chat form button:disabled { opacity: .55; cursor: default; }
+.chat form small { display: block; margin-top: 6px; color: var(--ink-soft); font-size: 13.5px; text-align: center; }
+.chat :focus-visible { outline: 3px solid var(--teal-dark); outline-offset: 2px; }
+@media (max-width: 760px) { .chat { inset: auto 0 0; width: 100%; height: min(620px, 88dvh); border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .chat:not([hidden]) { animation: chat-in .28s cubic-bezier(.22, 1, .36, 1); }
+  @keyframes chat-in { from { transform: translateY(24px); opacity: 0; } }
+  .chat .wait i { animation: chat-dot 1s ease-in-out infinite; }
+  .chat .wait i:nth-child(2) { animation-delay: .15s; }
+  .chat .wait i:nth-child(3) { animation-delay: .3s; }
+  @keyframes chat-dot { 50% { transform: translateY(-4px); } }
+}
+@media print { .chat { display: none; } }

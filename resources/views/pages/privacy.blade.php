@@ -14,6 +14,9 @@
         'Location Data' => 'Information about your location when using our website, if you have enabled location services on your device.',
         'Payment Information' => 'Information related to transactions conducted on our website, including payment method details and billing information.',
     ];
+    if (\App\Http\Controllers\Api\V1\ChatController::isOn()) {
+        $collect['Chat Messages'] = 'What you write in the chat on our website, and your number if you leave it there. An AI assistant answers, and our team reads the chat to help you.';
+    }
     $use = ['Provide and improve our services.', 'Process transactions and send you related information, including purchase confirmations and invoices.', 'Communicate with you, including responding to your inquiries and sending updates about our services.', 'Personalize your experience on our website.', 'Monitor and analyze usage and trends to improve our website and services.', 'Ensure the security of our website and services.'];
     $rights = ['The right to access the personal information we hold about you.', 'The right to request that we correct or update your personal information.', 'The right to request that we delete your personal information.', 'The right to object to or restrict the processing of your personal information.', 'The right to withdraw your consent at any time, where we rely on your consent to process your personal information.'];
 @endphp

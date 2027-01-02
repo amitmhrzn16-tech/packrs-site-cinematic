@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\DashboardSnapshotController;
 use App\Http\Controllers\Api\ShipmentController;
 use App\Http\Controllers\Api\V1\BookingController;
+use App\Http\Controllers\Api\V1\ChatController;
 use App\Http\Controllers\Api\V1\ForexController;
 use App\Http\Controllers\Api\V1\PhoneTrackingController;
 use App\Http\Controllers\Api\V1\PublicContentController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Api\Admin\RatesController as AdminRatesController;
 use App\Http\Controllers\Api\Admin\SiteContentController;
 use App\Http\Controllers\Api\Admin\SeoSettingsController;
 use App\Http\Controllers\Api\Admin\SlackSettingsController;
+use App\Http\Controllers\Api\Admin\MarketingSettingsController;
 use App\Http\Controllers\Api\Admin\TrackingSettingsController;
 use App\Http\Controllers\Api\Admin\AnalyticsController;
 use App\Http\Controllers\Api\Admin\UsersController;
@@ -29,6 +31,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/districts', [ShipmentController::class, 'districts']);
     Route::post('/ping', [ShipmentController::class, 'ping']);
     Route::post('/bookings', [BookingController::class, 'store']);
+    Route::post('/chat', ChatController::class)->middleware('throttle:20,1');
 
     // Public content + SEO reads (admin edits surface here without auth)
     Route::get('/content/{page}', [PublicContentController::class, 'content']);
@@ -86,6 +89,11 @@ Route::prefix('admin')->group(function () {
         Route::get('/tracking', [TrackingSettingsController::class, 'show']);
         Route::patch('/tracking', [TrackingSettingsController::class, 'update']);
         Route::post('/tracking/test', [TrackingSettingsController::class, 'test']);
+
+        // The chat in the corner, and pickup requests to marketing
+        Route::get('/marketing', [MarketingSettingsController::class, 'show']);
+        Route::patch('/marketing', [MarketingSettingsController::class, 'update']);
+        Route::post('/marketing/test', [MarketingSettingsController::class, 'test']);
 
         // Users
         Route::get('/users', [UsersController::class, 'index']);
