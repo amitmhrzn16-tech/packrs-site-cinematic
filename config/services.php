@@ -50,8 +50,6 @@ return [
         'webhook_url'    => env('MARKETING_LEADS_WEBHOOK_URL'),
         'webhook_secret' => env('MARKETING_LEADS_WEBHOOK_SECRET'),
         'timeout'        => (int) env('MARKETING_LEADS_TIMEOUT', 4),
-        // The chat in the corner, answered by marketing's Lead agent. Empty: the website shows no chat.
-        'chat_url'       => env('MARKETING_CHAT_URL'),
     ],
 
     /*

@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\Admin\RatesController as AdminRatesController;
 use App\Http\Controllers\Api\Admin\SiteContentController;
 use App\Http\Controllers\Api\Admin\SeoSettingsController;
 use App\Http\Controllers\Api\Admin\SlackSettingsController;
+use App\Http\Controllers\Api\Admin\MarketingSettingsController;
 use App\Http\Controllers\Api\Admin\TrackingSettingsController;
 use App\Http\Controllers\Api\Admin\AnalyticsController;
 use App\Http\Controllers\Api\Admin\UsersController;
@@ -88,6 +89,11 @@ Route::prefix('admin')->group(function () {
         Route::get('/tracking', [TrackingSettingsController::class, 'show']);
         Route::patch('/tracking', [TrackingSettingsController::class, 'update']);
         Route::post('/tracking/test', [TrackingSettingsController::class, 'test']);
+
+        // The chat in the corner, and pickup requests to marketing
+        Route::get('/marketing', [MarketingSettingsController::class, 'show']);
+        Route::patch('/marketing', [MarketingSettingsController::class, 'update']);
+        Route::post('/marketing/test', [MarketingSettingsController::class, 'test']);
 
         // Users
         Route::get('/users', [UsersController::class, 'index']);

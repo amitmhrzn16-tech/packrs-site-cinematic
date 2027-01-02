@@ -12,6 +12,7 @@ const AdminDashboard = lazy(() => import('./admin/AdminDashboard.jsx'));
 const AdminBookings = lazy(() => import('./admin/AdminBookings.jsx'));
 const AdminRates = lazy(() => import('./admin/AdminRates.jsx'));
 const AdminSlack = lazy(() => import('./admin/AdminSlack.jsx'));
+const AdminChat = lazy(() => import('./admin/AdminChat.jsx'));
 const AdminTracking = lazy(() => import('./admin/AdminTracking.jsx'));
 const AdminContent = lazy(() => import('./admin/AdminContent.jsx'));
 const AdminSeo = lazy(() => import('./admin/AdminSeo.jsx'));
@@ -32,6 +33,7 @@ export default function App() {
             <Route path="bookings" element={<AdminBookings />} />
             <Route path="rates" element={<AdminRates />} />
             <Route path="slack" element={<AdminSlack />} />
+            <Route path="chat" element={<AdminChat />} />
             <Route path="tracking" element={<AdminTracking />} />
             <Route path="content" element={<AdminContent />} />
             <Route path="seo" element={<AdminSeo />} />

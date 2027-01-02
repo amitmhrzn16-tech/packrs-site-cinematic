@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Booking;
+use App\Models\MarketingSetting;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\Log;
  * and swallowed so the user-facing booking response never fails because of
  * a downstream CRM hiccup.
  *
- * Configure via .env:
+ * Paste the link in the admin under Website chat, or configure via .env:
  *   MARKETING_LEADS_WEBHOOK_URL    = https://marketing.example/api/webhooks/leads/website
  *   MARKETING_LEADS_WEBHOOK_SECRET = (a long random string, also set on the marketing side)
  */
@@ -22,9 +23,12 @@ class MarketingLeadDispatcher
 {
     public static function make(): self
     {
+        // The link pasted in the admin goes first.
+        $s = MarketingSetting::current();
+
         return new self(
-            url:     (string) (config('services.marketing.webhook_url') ?? ''),
-            secret:  (string) (config('services.marketing.webhook_secret') ?? ''),
+            url:     (string) ($s->pickupUrl() ?? config('services.marketing.webhook_url') ?? ''),
+            secret:  (string) ($s->key() ?: config('services.marketing.webhook_secret') ?? ''),
             timeout: (int)    (config('services.marketing.timeout') ?? 4),
         );
     }

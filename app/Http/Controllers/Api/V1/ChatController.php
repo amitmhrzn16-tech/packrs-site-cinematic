@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\MarketingSetting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -20,7 +21,7 @@ class ChatController extends Controller
     /** The button shows only when the chat is connected and wasn't found switched off a moment ago. */
     public static function isOn(): bool
     {
-        return filled(config('services.marketing.chat_url')) && filled(config('services.marketing.webhook_secret')) && ! Cache::has(self::RESTS);
+        return MarketingSetting::chatOn() && ! Cache::has(self::RESTS);
     }
 
     public function __invoke(Request $request): JsonResponse
@@ -35,11 +36,12 @@ class ChatController extends Controller
             return $resting;
         }
 
+        $s = MarketingSetting::current();
         $body = json_encode($data, JSON_UNESCAPED_UNICODE);
         try {
             $res = Http::acceptJson()->timeout(8)
-                ->withHeaders(['X-Packrs-Signature' => 'sha256='.hash_hmac('sha256', $body, (string) config('services.marketing.webhook_secret'))])
-                ->withBody($body, 'application/json')->post(config('services.marketing.chat_url'));
+                ->withHeaders(['X-Packrs-Signature' => 'sha256='.hash_hmac('sha256', $body, $s->key())])
+                ->withBody($body, 'application/json')->post($s->chatUrl());
         } catch (\Throwable $e) {
             Log::warning('chat.not_reached', ['error' => $e->getMessage()]);
 

@@ -92,6 +92,12 @@ export const adminApi = {
     test:   () => call('/slack/test', { method: 'POST' }),
   },
 
+  // The chat in the corner, and pickup requests to marketing
+  chat: {
+    show:   () => call('/marketing'),
+    update: (body) => call('/marketing', { method: 'PATCH', body }),
+    test:   () => call('/marketing/test', { method: 'POST' }),
+  },
   // Tracking by mobile number
   tracking: {
     show:   () => call('/tracking'),
